@@ -619,7 +619,7 @@ Jabez 是內網 ERP，無此需求；NTI 的 `/quotes`、`/contacts`、`/auth/*`
   - **一定要比對 `action`**：少了這道，攻擊者可以拿在別頁取得的合法 token 打這支端點。
     動作名稱定義在 `BotCheckActions`（`quote`／`contact`／`admin_login`），前端 execute 時要送一模一樣的字串。
   - 介面是 `IBotCheckService`，刻意不帶供應商名稱——已經換過一次，呼叫端不該再因為換供應商而改動。
-- **Rate limit**：以 IP + 端點為鍵，公開表單 10 次／小時、登入 5 次／15 分鐘。Consumption plan 無共享記憶體，**狀態存 DB 或 Blob**，不要用 `MemoryCache`（多實例會失效）。超限回 429 `RATE_LIMITED`
+- **Rate limit**：以 IP + 端點為鍵，公開表單 10 次／小時、登入**失敗** 10 次／15 分鐘（只算失敗，不鎖帳號；改密碼的「目前密碼」錯 5 次／15 分鐘，以帳號為鍵。實作 `AdminLoginThrottle`，2026-11-27）。Consumption plan 無共享記憶體，**狀態存 DB 或 Blob**，不要用 `MemoryCache`（多實例會失效）。超限回 429 `RATE_LIMITED`
   - **IP 取 `X-Forwarded-For` 的最後一段**（`RequestContext.SourceIp`）：瀏覽器直連 Function App，App Service 前端把真實位址附加在最後；前面各段是用戶端自己送的，取第一段等於讓人換個標頭值就繞過限流。日後若加 Front Door／APIM 等代理層，最後一段會變成代理位址、所有人被算成同一個 IP，屆時要改成從右邊數過信任的層數
 - 隱私同意：`consent` 為必填，伺服器端另記 `ConsentAt`／IP／UA／來源語系
 - 表單回應**不回傳內部 Id**，只回 `quoteNo`（`Q20260901-0001`）

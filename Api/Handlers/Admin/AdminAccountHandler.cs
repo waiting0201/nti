@@ -123,6 +123,7 @@ public sealed class AdminAccountHandler(AppDbContext db, IPasswordHasher hasher)
 
         user.PasswordHash       = hasher.Hash(dto.Password);
         user.MustChangePassword = false;
+        user.TokenVersion++;   // 重設密碼通常是因為外洩或離職：已登入的 session 一併踢出
         await db.SaveChangesAsync();
 
         CacheControl.NoStore(req.HttpContext.Response);
@@ -148,6 +149,7 @@ public sealed class AdminAccountHandler(AppDbContext db, IPasswordHasher hasher)
             if (isSelf)
                 throw AppException.Conflict(ErrorCodes.ConflictState, "不能變更自己的角色。");
             user.RoleId = dto.RoleId.Value;
+            user.TokenVersion++;   // 舊 token 帶的是舊角色的權限碼，當場作廢
         }
 
         if (dto.IsActive is not null)
@@ -156,6 +158,7 @@ public sealed class AdminAccountHandler(AppDbContext db, IPasswordHasher hasher)
             if (dto.IsActive == false && isSelf)
                 throw AppException.Conflict(ErrorCodes.ConflictState, "不能停用自己的帳號。");
 
+            if (user.IsActive && !dto.IsActive.Value) user.TokenVersion++;   // 停用＝已登入的也踢出
             user.IsActive = dto.IsActive.Value;
         }
 

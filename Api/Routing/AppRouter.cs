@@ -20,6 +20,7 @@ namespace Nti.Api.Routing;
 public sealed partial class AppRouter(
     ILogger<AppRouter>    logger,
     IJwtService           jwt,
+    AdminTokenGuard       tokenGuard,
     HealthHandler         health,
     ContentHandler        content,
     SolutionHandler       solutions,
@@ -82,6 +83,14 @@ public sealed partial class AppRouter(
     /// </summary>
     private const string DenySentinel = "__DENY__";
 
+    /// <summary>內容單元代號放在 <c>HttpContext.Items</c> 的 key（見 <see cref="HasPermission"/>）。</summary>
+    public const string ContentUnitItemKey = "nti.content-unit";
+
+    /// <summary>呼叫者是否持有某權限碼；超管自動通過。給 handler 做欄位層級的判斷用。</summary>
+    public static bool HasPermission(ClaimsPrincipal principal, string permissionCode) =>
+        principal.FindFirst("is_superadmin")?.Value == "true"
+        || principal.FindAll("permissions").Any(c => c.Value == permissionCode);
+
     public async Task<IActionResult> RouteAsync(HttpRequest req, string route)
     {
         var method   = req.Method.ToUpperInvariant();
@@ -102,11 +111,18 @@ public sealed partial class AppRouter(
             var principal = jwt.ValidateRequest(req, TokenAudiences.Admin)
                 ?? throw AppException.Unauthorized("缺少或無效的後台憑證。");
 
+            // 簽章與效期之外，還要帳號仍可用、token 版本與 DB 一致（停用／改密碼／換角色即失效）
+            await tokenGuard.EnsureCurrentAsync(principal, req.HttpContext.RequestAborted);
+
             // /auth/admin/change-password 不需權限碼（見 IsAdminAuthRoute 的說明）
             if (segments is ["admin", ..])
                 RequirePermission(principal, GetRequiredPermission(method, segments));
 
             req.HttpContext.User = principal;
+
+            // 內容單元的 edit 端點也收 isPublished／publishAt；handler 要據此判斷呼叫者有沒有 {unit}.publish
+            if (segments is ["admin", var unit, ..] && ContentUnits.Contains(unit))
+                req.HttpContext.Items[ContentUnitItemKey] = unit;
         }
         else if (!IsPublicRoute(method, segments))
         {

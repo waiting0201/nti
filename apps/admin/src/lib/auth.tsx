@@ -100,9 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       changePassword: async (currentPassword, newPassword) => {
-        await api.post('/auth/admin/change-password', { currentPassword, newPassword })
+        // 改密碼後後端會讓所有舊 token 失效（包括這個分頁的），並回一組新的——換上它就不用重登
+        const data = await api.post<ApiSession | string>('/auth/admin/change-password', { currentPassword, newPassword })
+        if (data && typeof data === 'object' && data.accessToken) {
+          saveApiSession(data)
+          setSession(fromApiSession(data))
+          return
+        }
 
-        // 改完就不再需要強制導向；token 本身沒變，不用重登
+        // 示範模式（沒接 API）：只解除強制改密碼
         const stored = loadApiSession()
         if (stored) {
           const next = { ...stored, mustChangePassword: false }

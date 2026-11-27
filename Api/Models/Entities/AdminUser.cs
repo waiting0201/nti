@@ -21,6 +21,13 @@ public sealed class AdminUser : IAuditable
     // 開放對帳號的阻斷服務，暴力破解改由登入端點的 reCAPTCHA v3 擋（見 AuthHandler）
     public bool      MustChangePassword { get; set; } = true;
 
+    /// <summary>
+    /// token 版本。JWT 帶著它（claim <c>tv</c>），每次後台請求與 DB 比對，不符就 401。
+    /// 改密碼、被重設密碼、換角色、停用時 +1——舊 token 當場失效，不必等它過期
+    /// （原本最久還能用 60 分鐘，而且帶著舊的權限；2026-11-27 弱點掃描）。
+    /// </summary>
+    public int       TokenVersion       { get; set; }
+
     public DateTime  CreatedAt { get; set; }
     public int?      CreatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }

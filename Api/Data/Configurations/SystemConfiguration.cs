@@ -48,6 +48,7 @@ public sealed class AdminUserConfiguration : IEntityTypeConfiguration<AdminUser>
         b.Property(x => x.DisplayName).HasMaxLength(80);
         b.Property(x => x.IsActive).HasDefaultValue(true);
         b.Property(x => x.MustChangePassword).HasDefaultValue(true);
+        b.Property(x => x.TokenVersion).HasDefaultValue(0);
         b.Audit();
 
         b.HasAlternateKey(x => x.Username).HasName("UQ_AdminUser_Username");
@@ -55,6 +56,20 @@ public sealed class AdminUserConfiguration : IEntityTypeConfiguration<AdminUser>
             .HasForeignKey(x => x.RoleId)
             .HasConstraintName("FK_AdminUser_Role")
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class AdminLoginFailureConfiguration : IEntityTypeConfiguration<AdminLoginFailure>
+{
+    public void Configure(EntityTypeBuilder<AdminLoginFailure> b)
+    {
+        b.ToTable("AdminLoginFailure");
+        b.Property(x => x.Kind).Ascii(20);
+        b.Property(x => x.SourceIp).AsciiNullable(45);
+        b.Property(x => x.Username).HasMaxLength(80);
+        b.Property(x => x.AttemptedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.HasIndex(x => new { x.Kind, x.SourceIp, x.AttemptedAt }).HasDatabaseName("IX_AdminLoginFailure_Ip");
+        b.HasIndex(x => new { x.Kind, x.Username, x.AttemptedAt }).HasDatabaseName("IX_AdminLoginFailure_User");
     }
 }
 

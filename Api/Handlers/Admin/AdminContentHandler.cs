@@ -225,6 +225,12 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
         // Id 與稽核欄位一律忽略請求送來的值：前者由 DB 產生，後者由 SaveChanges 統一填
         db.Entry(entity).Property("Id").CurrentValue = 0;
 
+        // 沒有 {unit}.publish 的人新增的一律是草稿（上架只能走 publish 端點或由有權限的人存）
+        if (!CanPublish(req))
+            foreach (var name in PublishColumns)
+                if (db.Entry(entity).Metadata.FindProperty(name) is { } p)
+                    db.Entry(entity).Property(name).CurrentValue = p.ClrType == typeof(bool) ? false : null;
+
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {
@@ -251,7 +257,7 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
 
         // 逐欄套用：只更新請求有帶的欄位，沒帶的保持原值（PATCH 語意，PUT 也照這樣做，
         // 因為後台的編輯頁不一定會把所有欄位都送回來）
-        ApplyScalars(entity, body);
+        ApplyScalars(entity, body, CanPublish(req));
 
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
@@ -395,8 +401,21 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
 
     private static T? Deserialize<T>(JsonObject body) => body.Deserialize<T>(JsonOptions);
 
+    private static readonly HashSet<string> PublishColumns = new(StringComparer.Ordinal)
+    {
+        nameof(IPublishable.IsPublished), nameof(IPublishable.PublishAt), nameof(IPublishable.UnpublishAt),
+    };
+
+    /// <summary>
+    /// 呼叫者能否動上下架欄位。單元代號由 Router 放進 <c>Items</c>；
+    /// 不在 01–14 內容單元表裡的路由（沒有獨立的 publish 權限）維持原本行為。
+    /// </summary>
+    private static bool CanPublish(HttpRequest req) =>
+        req.HttpContext.Items[Routing.AppRouter.ContentUnitItemKey] is not string unit
+        || Routing.AppRouter.HasPermission(req.HttpContext.User, $"{unit}.publish");
+
     /// <summary>把請求帶到的主表欄位套到既有實體上，沒帶的欄位不動。</summary>
-    private void ApplyScalars(TEntity entity, JsonObject body)
+    private void ApplyScalars(TEntity entity, JsonObject body, bool canPublish)
     {
         var entry = db.Entry(entity);
 
@@ -407,6 +426,9 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
 
             // 主鍵與稽核欄位不接受外部指派；未知欄位忽略（前端多送東西不該讓整筆失敗）
             if (property is null || property.IsPrimaryKey() || IsAuditColumn(property.Name)) continue;
+            // 上下架欄位：權限表只要求 {unit}.edit，但改這三欄等於上下架——沒有 {unit}.publish 就不動
+            // （原本 PUT {"isPublished":true} 就能繞過 publish 權限；2026-11-27 弱點掃描）
+            if (!canPublish && PublishColumns.Contains(property.Name)) continue;
             if (property.IsShadowProperty()) continue;
 
             if (TryConvertJson(value, property, out var converted))

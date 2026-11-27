@@ -79,6 +79,8 @@ var host = new HostBuilder()
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IFormMailService, FormMailService>();
         services.AddScoped<IRateLimitService, RateLimitService>();
+        services.AddScoped<AdminTokenGuard>();
+        services.AddScoped<AdminLoginThrottle>();
         services.AddScoped<IQuoteNumberGenerator, QuoteNumberGenerator>();
 
         // 媒體檔清除：DbContext 存檔時把「被拿掉引用」的路徑放進 DroppedMediaPaths，

@@ -9,6 +9,7 @@ public interface IJwtService
     /// <summary>後台管理員 access token（audience = nti-admin）。</summary>
     string GenerateAdminToken(
         int                 adminUserId,
+        int                 tokenVersion,
         string              name,
         string              username,
         string?             email,

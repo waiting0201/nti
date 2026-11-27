@@ -23,6 +23,7 @@
     "Mail__AdminUrl": "http://localhost:3000/admin",
     "Recaptcha__SecretKey": "REPLACE_WITH_RECAPTCHA_SECRET",
     "Recaptcha__MinScore": "0.5",
+    "Redirect__AllowedExternalHosts": "nti-printing.com,www.nti-printing.com",
     "PublishScheduleCron": "0 */5 * * * *",
     "OrphanMediaCron": "0 0 4 * * 0"
   },

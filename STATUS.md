@@ -945,7 +945,7 @@ git push Remote_GitHub    # ← 這一步才觸發部署
   理由是那種鎖定會變成對帳號本身的阻斷服務——只要持續用錯誤密碼打某個帳號，
   就能讓真正的管理員登不進來，而攻擊者不必知道任何密碼。
   暴力破解改由登入端點的 reCAPTCHA v3 擋。
-  - ⚠ **登入端點目前沒有 IP rate limit**：[docs/10 §9.6](docs/10-backend-design.md) 設計了
+  - ✅ （2026-11-27 已補，見〈弱點掃描〉）~~**登入端點目前沒有 IP rate limit**~~：[docs/10 §9.6](docs/10-backend-design.md) 設計了
     「登入 5 次／15 分鐘」，但只有兩支公開表單實作了（`FormHandler` 用 `IRateLimitService`），
     登入這支從來沒接。鎖定拿掉之後，reCAPTCHA 就是這支端點唯一的暴力破解防護。
     **要不要補上 IP rate limit 需要你決定**——它沒有「鎖住特定帳號」的問題（鍵是 IP 不是帳號），
@@ -985,13 +985,27 @@ git push Remote_GitHub    # ← 這一步才觸發部署
 - 🟡 帳號管理：降權或停用也要保留至少一位可用超管；不能改自己的角色。
 - 🐞 順帶修：升級 Next 後 `/admin/` 會無限轉址（Next 的去斜線 308 與 middleware 的補斜線互相打架），`/admin` 改為直接 rewrite。
 
-**待決定（需要你拍板）**
-- **token 無法撤銷**：停用／刪除／改密碼／降權後，舊 token 仍有效到過期（60 分鐘）。修法是 JWT 加版本號、每次後台請求查一次 DB，需一支 migration。
-- **後台 token 存 localStorage**：改 HttpOnly cookie＋CSRF 防護要前後端一起改；短期靠完整 CSP 補。
-- **完整 CSP（script-src）**：layout 有 inline script 與 JSON-LD，要先改 nonce 才能上。
-- **edit 權限可經 PUT 直接上架**（並繞過「兩語系齊備」檢查）：現有角色打不到，新增自訂角色前要修。
-- **轉址落點可指向任意外站**：屬 `redirect.edit` 高信任權限，要不要限網域白名單。
-- 密碼最短 6 碼（客戶決定）；登入無 IP rate limit（見上）；sharp 0.35 大改版未升（本站不走圖片優化，執行期碰不到）。
+**第二輪（同日，「應該怎麼修就怎麼修」）**
+- ✅ **token 可撤銷**：JWT 帶 `tv`，每個後台請求比對 `AdminUser.TokenVersion`（`AdminTokenGuard`）。
+  改密碼、被重設密碼、換角色、停用時 +1，舊 token 當場 401；改密碼本人拿回傳的新 token 繼續用。
+  EF Migration `AdminTokenVersionLoginFailure`／`db/migrations/0031`，API 啟動時自動套用。
+  ⚠ **部署後所有人要重新登入一次**（舊 token 沒有版本號）。
+- ✅ **登入頻率限制**（原本「需要你決定」那條）：同一 IP 15 分鐘失敗 10 次即 429，只算失敗、不鎖帳號；
+  改密碼「目前密碼」錯 5 次／15 分鐘即 429。紀錄在新表 `AdminLoginFailure`，一天前的自動清掉。
+- ✅ **後台 token 改存 sessionStorage**：前台頁面（另一個分頁）的腳本讀不到。開新分頁、關瀏覽器要重新登入。
+  不改 HttpOnly cookie：API 與網站不同站，那會是第三方 cookie，Safari 已封鎖。
+- ✅ **完整 CSP（nonce＋strict-dynamic）**：`src/middleware.ts` 逐請求產生 nonce，政策在 `lib/csp.ts`；
+  後台為不需 nonce 的白名單版。實測 88 頁（中英）零違規、全數水合，YouTube／地圖／字型正常。
+  為此頁面改為逐請求渲染（正式環境本來就是），並設 `htmlLimitedBots: /.*/` 讓 metadata 一律在 `<head>`。
+  ⚠ 新增外部服務（嵌入、追蹤碼）要在 `lib/csp.ts` 補來源。
+- ✅ **edit 權限不能經 PUT／POST 上架**：沒有 `{unit}.publish` 時忽略 `isPublished／publishAt／unpublishAt`，新增一律草稿。
+- ✅ **轉址落點白名單**：只收站內路徑；外部網址須在 Function App 設定 `Redirect__AllowedExternalHosts`（逗號分隔）內。
+  現有 227 條沒有外部落點。
+
+**仍維持現狀**
+- 密碼最短 6 碼（客戶 2026-09-06 決定）。
+- sharp 0.35 未升：本站不走圖片優化，執行期碰不到。
+- 「上架須兩語系齊備」只在 publish 端點檢查；有 publish 權限者經 PUT 上架不檢查（資料完整性，非安全問題）。
 
 ---
 

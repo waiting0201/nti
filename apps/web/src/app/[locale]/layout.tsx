@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -48,6 +49,9 @@ export default async function LocaleLayout({
   // 網站設定 → 結構化資料的電話／信箱／地址／社群；方案清單 → 頁首 Solutions 下拉的名稱。
   // 沒接 API 時兩者都是 null，照 mockup 寫死的值
   const [settings, solutions] = await Promise.all([getSettingMap(locale), getSolutions(locale)])
+  // CSP 的 nonce（src/middleware.ts 產生、lib/csp.ts 說明）。讀 headers() 會讓頁面逐請求渲染——
+  // 正式環境本來就是（CMS 資料 no-store），靜態產生的頁拿不到每次不同的 nonce
+  const nonce = (await headers()).get('x-nonce') ?? undefined
 
   return (
     <html lang={htmlLang[locale]}>
@@ -62,7 +66,7 @@ export default async function LocaleLayout({
         */}
         {/* media 會被 FONTS_SWAP 改掉，水合時跟伺服器輸出對不上是預期的 */}
         <link id="gfonts" href={FONTS_CSS} rel="stylesheet" media="print" suppressHydrationWarning />
-        <script dangerouslySetInnerHTML={{ __html: FONTS_SWAP }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: FONTS_SWAP }} />
         <noscript>
           <link href={FONTS_CSS} rel="stylesheet" />
         </noscript>
@@ -74,7 +78,7 @@ export default async function LocaleLayout({
         <FloatingPanel locale={locale} />
         <SiteChrome />
         {/* 放在 footer 之後：版面驗收閘比對的區間不能多出節點 */}
-        <script dangerouslySetInnerHTML={{ __html: REVEAL_FOLD }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: REVEAL_FOLD }} />
         {/*
           結構化資料放在 body 末端（footer 之後）—— 版面驗收閘比對的是
           `</header>` 到 `<footer>` 之間，那個區間不能多出節點。見 components/JsonLd.tsx

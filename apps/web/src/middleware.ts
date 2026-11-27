@@ -4,6 +4,7 @@ import { lookupLegacy } from '@/lib/legacy-redirects'
 import { RENAMED_SLUGS } from '@/lib/renamed-slugs'
 import { ROUTES } from '@/lib/routes'
 import { ZH_ONLY_ROUTES } from '@/lib/careers'
+import { adminCsp, createNonce, siteCsp } from '@/lib/csp'
 
 /** 與 lib/api.ts 同一個來源；middleware 跑在 Edge runtime，不引那個檔（它帶著 react 的 cache()） */
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? '').replace(/\/$/, '')
@@ -82,7 +83,31 @@ function isKnownRoute(path: string): boolean {
   return clean === '/' || ROUTES.includes(clean) || clean.startsWith('/news/') || clean.startsWith('/printing-trends/')
 }
 
+/**
+ * 每個頁面請求產生一組 nonce 與 CSP（見 lib/csp.ts）：
+ * - 放進**請求**標頭往下傳：Next 從 `content-security-policy` 讀出 nonce 加到自己的 script，
+ *   layout 從 `x-nonce` 讀出來給 inline script
+ * - 放進**回應**標頭：真正讓瀏覽器執行的那一份
+ * 下面 route() 的每個 next()／rewrite() 都要帶 `forward`，否則 nonce 傳不到渲染端，
+ * 整頁的 script 都會被自己的 CSP 擋掉。
+ */
 export async function middleware(req: NextRequest) {
+  const isAdmin = req.nextUrl.pathname === '/admin' || req.nextUrl.pathname.startsWith('/admin/')
+  const nonce   = createNonce()
+  const csp     = isAdmin ? adminCsp() : siteCsp(nonce)
+
+  const headers = new Headers(req.headers)
+  headers.set('x-nonce', nonce)
+  headers.set('content-security-policy', csp)
+
+  const res = await route(req, { request: { headers } })
+  res.headers.set('Content-Security-Policy', csp)
+  return res
+}
+
+type Forward = { request: { headers: Headers } }
+
+async function route(req: NextRequest, forward: Forward) {
   const { pathname } = req.nextUrl
 
   /*
@@ -91,7 +116,7 @@ export async function middleware(req: NextRequest) {
    * matcher 擋不掉，落到下面就會被當成中文頁 rewrite 到 /zh/api/xxx，
    * 而那不是任何路由，呼叫端永遠拿到 404，症狀完全不指向這裡。
    */
-  if (pathname.startsWith('/api/')) return NextResponse.next()
+  if (pathname.startsWith('/api/')) return NextResponse.next(forward)
 
   /*
    * 後台是 public/admin/ 底下的 SPA（BrowserRouter，basename="/admin/"），
@@ -115,7 +140,7 @@ export async function middleware(req: NextRequest) {
    * 後台 SPA 已經兩種寫法都吃，所以 /admin 直接 rewrite，網址留在 /admin。
    */
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    return NextResponse.rewrite(new URL('/admin/index.html', req.url))
+    return NextResponse.rewrite(new URL('/admin/index.html', req.url), forward)
   }
 
   /*
@@ -170,7 +195,7 @@ export async function middleware(req: NextRequest) {
   if (ZH_ONLY_ROUTES.includes(rest) && current !== 'zh') {
     const notFound = req.nextUrl.clone()
     notFound.pathname = `/${current}/page-not-found`
-    return NextResponse.rewrite(notFound, { status: 404 })
+    return NextResponse.rewrite(notFound, { ...forward, status: 404 })
   }
 
   /*
@@ -212,14 +237,14 @@ export async function middleware(req: NextRequest) {
 
     const notFound = req.nextUrl.clone()
     notFound.pathname = `/${current}/page-not-found`
-    return NextResponse.rewrite(notFound, { status: 404 })
+    return NextResponse.rewrite(notFound, { ...forward, status: 404 })
   }
 
-  if (prefixed) return NextResponse.next()
+  if (prefixed) return NextResponse.next(forward)
 
   const url = req.nextUrl.clone()
   url.pathname = `/${PREFIXLESS_LOCALE}${pathname === '/' ? '' : pathname}`
-  return NextResponse.rewrite(url)
+  return NextResponse.rewrite(url, forward)
 }
 
 export const config = {

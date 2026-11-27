@@ -12,6 +12,32 @@ export const hasApi = API_BASE.length > 0
 
 const TOKEN_KEY = 'nti-admin-token'
 
+/**
+ * token 存 **sessionStorage**，不是 localStorage（2026-11-27 弱點掃描）。
+ *
+ * 後台與公開站同源（/admin/ 掛在同一個網域），localStorage 是整個來源共用的——
+ * 公開站任何一頁只要出現一個 XSS，就能讀走所有管理員的 token。
+ * sessionStorage 綁在「分頁」上：前台頁面（另一個分頁）的腳本讀不到後台分頁的 token。
+ * 代價是開新分頁、關掉瀏覽器要重新登入，這對後台是可接受、也比較安全的行為。
+ *
+ * 沒改用 HttpOnly cookie：API 在 azurewebsites.net、網站在客戶網域，cookie 會是第三方 cookie，
+ * Safari 已封鎖、Chrome 也在收緊，登入會直接失效。
+ */
+const store: Storage | null = (() => {
+  try {
+    return window.sessionStorage
+  } catch {
+    return null
+  }
+})()
+
+// 舊版存在 localStorage 的 token 一律清掉，不讓它繼續留在同源可讀的地方
+try {
+  localStorage.removeItem(TOKEN_KEY)
+} catch {
+  /* 無痕視窗 */
+}
+
 export type Session = {
   accessToken: string
   displayName: string
@@ -26,7 +52,7 @@ export type Session = {
 
 export function loadSession(): Session | null {
   try {
-    const raw = localStorage.getItem(TOKEN_KEY)
+    const raw = store?.getItem(TOKEN_KEY)
     return raw ? (JSON.parse(raw) as Session) : null
   } catch {
     return null
@@ -35,8 +61,8 @@ export function loadSession(): Session | null {
 
 export function saveSession(session: Session | null) {
   try {
-    if (session) localStorage.setItem(TOKEN_KEY, JSON.stringify(session))
-    else localStorage.removeItem(TOKEN_KEY)
+    if (session) store?.setItem(TOKEN_KEY, JSON.stringify(session))
+    else store?.removeItem(TOKEN_KEY)
   } catch {
     /* 無痕視窗存不進去；當次操作仍可用，重整才要重登 */
   }

@@ -24,6 +24,7 @@ public class AppDbContext(
     public DbSet<RolePermission> RolePermission => Set<RolePermission>();
     public DbSet<AdminUser>      AdminUser      => Set<AdminUser>();
     public DbSet<EmailLog>       EmailLog       => Set<EmailLog>();
+    public DbSet<AdminLoginFailure> AdminLoginFailure => Set<AdminLoginFailure>();
 
     // ── 共用主檔（§4.1）─────────────────────────────────────────────────────
     public DbSet<Category>     Category     => Set<Category>();

@@ -42,6 +42,7 @@ public sealed class JwtService : IJwtService
 
     public string GenerateAdminToken(
         int                 adminUserId,
+        int                 tokenVersion,
         string              name,
         string              username,
         string?             email,
@@ -50,6 +51,9 @@ public sealed class JwtService : IJwtService
         bool                isSuperAdmin = false)
     {
         var claims = BaseClaims(adminUserId, name, username, email);
+
+        // token 版本：Router 每次與 AdminUser.TokenVersion 比對（見 AdminTokenGuard）
+        claims.Add(new Claim(AdminTokenGuard.VersionClaim, tokenVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
         if (isSuperAdmin)
             claims.Add(new Claim("is_superadmin", "true"));

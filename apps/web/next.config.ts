@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
+  /**
+   * metadata 一律放在 <head>，不串流（2026-11-27）。
+   * Next 15.2 起，動態頁對「非 HTML 受限爬蟲」的 UA 會先送頁面、再把 <title>／meta 串流到
+   * body 尾端的 hidden div 補上。CMS 頁在正式環境本來就逐請求渲染，所以線上一直是這樣；
+   * CSP 改用 nonce 後連本機也變成動態，驗收閘才看見多出的 <template id="B:…">。
+   * SEO 檢核工具、社群預覽與不跑 JS 的爬蟲都只讀 <head>，所以對所有 UA 都走「受限爬蟲」路徑。
+   */
+  htmlLimitedBots: /.*/,
+
   // SWA Free 單一環境上限 250MB。standalone 是必須，不是最佳化選項。
   // 產物由 scripts/pack-standalone.mjs 收尾（見 package.json 的 postbuild）。
   output: 'standalone',

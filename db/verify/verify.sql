@@ -24,7 +24,7 @@ DECLARE @r TABLE (
 
 /* ---------- 結構 ---------- */
 INSERT @r (Item, Expected, Actual)
-SELECT N'資料表總數（53 設計 + Newsletter + SchemaVersion）', N'55',
+SELECT N'資料表總數（54 設計 + Newsletter + SchemaVersion）', N'56',
        CAST(COUNT(*) AS NVARCHAR(20)) FROM sys.tables;
 
 INSERT @r (Item, Expected, Actual)

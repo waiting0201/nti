@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -330,7 +331,7 @@ public sealed class PageGalleryImageDto
 }
 
 /// <summary>16 redirect。舊站 301 對照，內容遷移（P8）會一次匯入幾百筆，故有 CSV 匯出入。</summary>
-public sealed class AdminRedirectHandler(AppDbContext db)
+public sealed class AdminRedirectHandler(AppDbContext db, IConfiguration cfg)
 {
     public async Task<IActionResult> GetListAsync(HttpRequest req)
     {
@@ -451,7 +452,8 @@ public sealed class AdminRedirectHandler(AppDbContext db)
             var status   = parts.Length > 2 && short.TryParse(parts[2], out var s) ? s : (short)301;
 
             if (string.IsNullOrWhiteSpace(fromPath) || string.IsNullOrWhiteSpace(toPath)
-                || status is not (301 or 302 or 308))
+                || status is not (301 or 302 or 308)
+                || !IsAllowedTarget(toPath, AllowedExternalHosts))
             {
                 skipped++;
                 continue;
@@ -478,7 +480,7 @@ public sealed class AdminRedirectHandler(AppDbContext db)
         return new OkObjectResult(ApiResponse.Ok(new { created, updated, skipped }));
     }
 
-    private static void Validate(Redirect dto)
+    private void Validate(Redirect dto)
     {
         if (string.IsNullOrWhiteSpace(dto.FromPath) || string.IsNullOrWhiteSpace(dto.ToPath))
             throw AppException.BadRequest(ErrorCodes.ValidationRequired, "fromPath 與 toPath 為必填。");
@@ -487,6 +489,34 @@ public sealed class AdminRedirectHandler(AppDbContext db)
             throw AppException.BadRequest(ErrorCodes.ValidationFormat, "statusCode 只能是 301／302／308。");
 
         dto.FromPath = Normalize(dto.FromPath);
+
+        if (!IsAllowedTarget(dto.ToPath, AllowedExternalHosts))
+            throw AppException.BadRequest(ErrorCodes.ValidationFormat,
+                "toPath 必須是站內路徑（/ 開頭），或白名單網域的 https 網址。");
+        dto.ToPath = dto.ToPath.Trim();
+    }
+
+    /// <summary>
+    /// 轉址落點白名單（2026-11-27 弱點掃描）。原本任何字串都收，前台 middleware 對 http(s) 原樣轉出——
+    /// 等於讓持有 redirect.edit 的人把官網任一舊網址 301 到釣魚站，而且舊網址在搜尋結果與外部連結裡的權重全數帶過去。
+    /// 外部網域由 <c>Redirect:AllowedExternalHosts</c>（逗號分隔）設定；沒設就只收站內路徑。
+    /// </summary>
+    private string[] AllowedExternalHosts =>
+        (cfg["Redirect:AllowedExternalHosts"] ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    internal static bool IsAllowedTarget(string? toPath, IReadOnlyCollection<string> allowedHosts)
+    {
+        var t = toPath?.Trim();
+        if (string.IsNullOrEmpty(t) || t.Any(char.IsControl) || t.Contains('\\')) return false;
+
+        // 站內：/ 開頭、但不是 //（protocol-relative 會變成外站）
+        if (t.StartsWith('/')) return !t.StartsWith("//", StringComparison.Ordinal);
+
+        return Uri.TryCreate(t, UriKind.Absolute, out var uri)
+            && uri.Scheme is "https" or "http"
+            && string.IsNullOrEmpty(uri.UserInfo)
+            && allowedHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>一律小寫、含前導斜線（docs/08 §4.11）——大小寫不同的同一條路徑會變成兩筆，永遠有一筆沒生效。</summary>
