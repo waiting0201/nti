@@ -18,7 +18,7 @@ push 到 GitHub 即自動部署。後台目前接的是本機 mock，所有內�
 
 **整條線已經在 Azure 上跑起來了**：API、資料庫、111 筆內容都上線，公開站與後台
 都已切換到 CMS，客戶現在可以在線上後台改內容、在線上公開站看到結果。
-剩下的是上線前的收尾（正式網域、reCAPTCHA、SMTP、中文校閱）。
+剩下的是上線前的收尾（正式網域、reCAPTCHA、SMTP 實寄驗證、中文校閱）。
 ⚠ **中文是機器翻譯初稿，上線前必須由客戶校閱**（見 db/content/README）。
 
 ---
@@ -903,8 +903,10 @@ git push Remote_GitHub    # ← 這一步才觸發部署
 ### ⬜ 未做
 
 - 正式網域 `www.nti-printing.com` 綁定（custom domain + DNS，卡客戶端）
-- **SMTP 未設定**：`Smtp__Host`／`Port` 已填 Brevo，還缺 `Smtp__User`／`Password`／`From`。
-  表單照常收得到資料，只是通知信寄不出去（EmailLog 記 `Failed`，可在後台重寄）
+- **SMTP 待實寄驗證**：2026-11-27 已在 `func-nti-prod` 補齊 `Smtp__User`／`Password`／`From`
+  （寄件人名稱寫在 `Smtp__From`，格式 `名稱 <地址>`；程式沒有獨立的 FromName 設定）。
+  還沒實際寄一封確認：送一次表單 → 後台 EmailLog 應為成功；先前 `Failed` 的可在後台重寄。
+  寄件網域的 SPF／DKIM／DMARC 需客戶在 DNS 設定，否則容易進垃圾信
 - 🔴 **後台登入被 reCAPTCHA 擋住（2026-09-09 修）**：後端的 `/auth/admin/login` 在
   2026-09-08 隨 v3 一起加了機器人檢查，但**後台 SPA 從來沒送過 token**——
   `apps/admin/` 裡當時一行 reCAPTCHA 程式碼都沒有。Function App 一設
@@ -989,7 +991,6 @@ gh workflow run web.yml -R waiting0201/nti    # variable 是 build-time 內嵌�
 | **中文文案** | 客戶未提供正式文案 | 已用機器翻譯初稿填滿（111 筆內容，`/zh` 可以驗收了），但**上線前需客戶校閱**。公司中文名與董事長姓名沒有依據，刻意保留 `NTI`／「鄭董事長」 |
 | 舊站內容遷移 | 待決策點見 `reference/現有網站盤點與內容遷移.md` | 80 篇文章與 100 個標籤還沒進 CMS，那 170 條舊網址只能先導回首頁（拿不回權重）；缺漏頁面內容同此。**建議向客戶要舊站 Search Console 存取權**，按點擊排序決定哪些文章必須遷移 |
 | 公司傳真、Instagram／YouTube | 客戶未提供 | `SiteSetting` 的 `company.fax`、`social.instagram`、`social.youtube` 仍為 NULL——前台的規則是「填了才顯示」，所以 footer 目前只出現 Facebook 一個圖示。`company.map_embed` 是用**地址字串**查的 Google 地圖網址，客戶自己的商家嵌入碼給了再換 |
-| SMTP 帳密 | 客戶未提供寄件帳號（`Smtp__Host`／`Port` 已填 Brevo） | 表單收得到資料，但通知信一律 `Failed` |
 | 正式網域 | 客戶端 DNS | 上線 checklist 卡住 |
 
 ---
