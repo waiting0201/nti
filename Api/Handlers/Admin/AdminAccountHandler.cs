@@ -139,25 +139,50 @@ public sealed class AdminAccountHandler(AppDbContext db, IPasswordHasher hasher)
         if (!string.IsNullOrWhiteSpace(dto.DisplayName)) user.DisplayName = dto.DisplayName.Trim();
         if (dto.Email is not null) user.Email = NormalizeEmail(dto.Email);
 
-        if (dto.RoleId is not null)
+        var isSelf = user.Id == RequestContext.UserId(req.HttpContext.User);
+
+        if (dto.RoleId is not null && dto.RoleId != user.RoleId)
         {
             if (!await db.Role.AnyAsync(r => r.Id == dto.RoleId)) throw AppException.NotFound("Role");
+            // 與停用自己同理：把自己降成 Viewer 後就改不回來了
+            if (isSelf)
+                throw AppException.Conflict(ErrorCodes.ConflictState, "不能變更自己的角色。");
             user.RoleId = dto.RoleId.Value;
         }
 
         if (dto.IsActive is not null)
         {
             // 不准把自己停用：停完就再也登不進來改回去了
-            if (dto.IsActive == false && user.Id == RequestContext.UserId(req.HttpContext.User))
+            if (dto.IsActive == false && isSelf)
                 throw AppException.Conflict(ErrorCodes.ConflictState, "不能停用自己的帳號。");
 
             user.IsActive = dto.IsActive.Value;
         }
 
+        // 與 DeleteAsync 同一條底線：降權或停用都可能讓系統不剩任何可用的超管，
+        // 原本只有刪除擋了（2026-11-27 弱點掃描）
+        await EnsureSuperAdminRemainsAsync(user.Id, user.IsActive ? user.RoleId : null);
+
         await db.SaveChangesAsync();
 
         CacheControl.NoStore(req.HttpContext.Response);
         return new OkObjectResult(ApiResponse.Ok("已更新。"));
+    }
+
+    /// <summary>
+    /// 這次變更之後，<paramref name="userId"/> 以外是否仍有可用的超管；
+    /// <paramref name="roleIdAfter"/> 為該帳號變更後的角色（停用或刪除時傳 null）。
+    /// </summary>
+    private async Task EnsureSuperAdminRemainsAsync(int userId, int? roleIdAfter)
+    {
+        var superAdminRoleId = await db.Role.Where(r => r.Code == RoleCodes.SuperAdmin).Select(r => r.Id).FirstAsync();
+        if (roleIdAfter == superAdminRoleId) return;
+
+        var others = await db.AdminUser.CountAsync(u =>
+            u.RoleId == superAdminRoleId && u.IsActive && !u.IsDeleted && u.Id != userId);
+
+        if (others == 0)
+            throw AppException.Conflict(ErrorCodes.ConflictState, "至少要保留一位可用的超級管理員。");
     }
 
     public async Task<IActionResult> DeleteAsync(HttpRequest req, string rawId)
@@ -168,15 +193,7 @@ public sealed class AdminAccountHandler(AppDbContext db, IPasswordHasher hasher)
             throw AppException.Conflict(ErrorCodes.ConflictState, "不能刪除自己的帳號。");
 
         // 最後一個可用的超管不能刪，否則系統再也沒有人能管權限
-        var superAdminRoleId = await db.Role.Where(r => r.Code == RoleCodes.SuperAdmin).Select(r => r.Id).FirstAsync();
-        if (user.RoleId == superAdminRoleId)
-        {
-            var remaining = await db.AdminUser.CountAsync(u =>
-                u.RoleId == superAdminRoleId && u.IsActive && !u.IsDeleted && u.Id != user.Id);
-
-            if (remaining == 0)
-                throw AppException.Conflict(ErrorCodes.ConflictState, "至少要保留一位可用的超級管理員。");
-        }
+        await EnsureSuperAdminRemainsAsync(user.Id, null);
 
         // 帳號不是內容，這裡是**真刪**：軟刪只會讓那一列繼續佔著 Username 的唯一鍵，
         // 從清單消失、也登不進去，可是同名重建會被擋成「此帳號已存在」——

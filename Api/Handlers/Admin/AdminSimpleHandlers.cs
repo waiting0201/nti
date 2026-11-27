@@ -148,7 +148,7 @@ public sealed class AdminMediaHandler(IBlobStorageService blobs, ILogger<AdminMe
         var optimized = imageMaxWidth is int maxWidth ? TryOptimize(stream, file.FileName, ext, maxWidth) : null;
 
         var path = optimized is null
-            ? await blobs.UploadAsync(UploadRules.Containers.Media, file.FileName, stream, file.ContentType)
+            ? await blobs.UploadAsync(UploadRules.Containers.Media, file.FileName, stream, UploadRules.MediaContentType(file.FileName))
             : await blobs.UploadAsync(UploadRules.Containers.Media, Path.ChangeExtension(file.FileName, ".webp"),
                 new MemoryStream(optimized.Content), "image/webp");
 
@@ -171,7 +171,7 @@ public sealed class AdminMediaHandler(IBlobStorageService blobs, ILogger<AdminMe
                 logger.LogInformation("{File}（{Bytes} bytes）壓成 {Width}×{Height} WebP，{Size} bytes。",
                     fileName, stream.Length, optimized.Width, optimized.Height, optimized.Content.Length);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not AppException)   // 像素過大要擋下，不是「壓縮失敗改存原檔」
         {
             logger.LogWarning(ex, "{File} 壓縮失敗，改存原檔。", fileName);
         }

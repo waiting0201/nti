@@ -496,8 +496,7 @@ public sealed class AdminRedirectHandler(AppDbContext db)
         return trimmed.StartsWith('/') ? trimmed : $"/{trimmed}";
     }
 
-    private static string Csv(string value) =>
-        value.Contains(',') || value.Contains('"') ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
+    private static string Csv(string value) => CsvCell.Escape(value);
 
     private async Task<Redirect> FindAsync(string rawId)
     {

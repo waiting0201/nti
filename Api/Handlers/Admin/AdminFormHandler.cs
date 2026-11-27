@@ -270,10 +270,7 @@ public sealed class AdminFormHandler(AppDbContext db, IBlobStorageService blobs)
             ? id
             : throw AppException.BadRequest(ErrorCodes.ValidationFormat, "id 必須是數字。");
 
-    private static string Csv(string value) =>
-        value.Contains(',') || value.Contains('"') || value.Contains('\n')
-            ? $"\"{value.Replace("\"", "\"\"")}\""
-            : value;
+    private static string Csv(string value) => CsvCell.Escape(value);
 }
 
 /// <summary>後台唯一能改的四個欄位。</summary>

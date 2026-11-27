@@ -24,6 +24,10 @@ public sealed class RecaptchaService(
     /// <summary>本機與測試環境沒有 secret，設了這個佔位值就跳過驗證。</summary>
     private const string PlaceholderSecret = "REPLACE_WITH_RECAPTCHA_SECRET";
 
+    private static bool IsLocalDevelopment =>
+        string.Equals(Environment.GetEnvironmentVariable("AZURE_FUNCTIONS_ENVIRONMENT"), "Development",
+                      StringComparison.OrdinalIgnoreCase);
+
     /// <summary>沒設定 <c>Recaptcha:MinScore</c> 時的門檻（Google 官方建議值）。</summary>
     private const double DefaultMinScore = 0.5;
 
@@ -32,12 +36,19 @@ public sealed class RecaptchaService(
     {
         var secret = cfg["Recaptcha:SecretKey"];
 
-        // 沒設定就放行：本機開發不該被機器人驗證擋住。
-        // ⚠ 正式環境一定要設，否則兩支公開表單與後台登入等於沒有防護。
+        // 沒設定：只有本機（func start 會設 AZURE_FUNCTIONS_ENVIRONMENT=Development）放行。
+        // 其他環境一律退件（fail closed）——原本是一律放行，正式環境漏設 secret 時
+        // 兩支公開表單與後台登入（帳號鎖定已拿掉，這是唯一的暴力破解防線）會靜默失去防護，
+        // 只留一行 warning（2026-11-27 弱點掃描）。
         if (string.IsNullOrWhiteSpace(secret) || secret == PlaceholderSecret)
         {
-            logger.LogWarning("reCAPTCHA 未設定，略過驗證。正式環境必須設定 Recaptcha__SecretKey。");
-            return true;
+            if (IsLocalDevelopment)
+            {
+                logger.LogWarning("reCAPTCHA 未設定，本機略過驗證。");
+                return true;
+            }
+            logger.LogError("reCAPTCHA 未設定（Recaptcha__SecretKey），非本機環境一律退件。");
+            return false;
         }
 
         if (string.IsNullOrWhiteSpace(token)) return false;

@@ -105,18 +105,16 @@ export async function middleware(req: NextRequest) {
    * 資產（有副檔名）不會進到這裡，matcher 已經排除。
    */
   /*
-   * 裸的 /admin 先導到 /admin/ —— 後台只有一個正規網址，帶斜線的那個。
-   * 少了這一步，SPA 的 basename 比對會落空而 render 出一片空白（見
-   * apps/admin/src/main.tsx 的註解），而且 HTML／JS 都是 200，看起來像壞掉的白畫面。
-   * 後台自己也已改成兩種寫法都吃，這裡再導一次是為了網址本身的一致性。
+   * 裸的 /admin：SPA 的 basename 比對曾因此落空而 render 出一片空白（見
+   * apps/admin/src/main.tsx 的註解），後台已改成兩種寫法都吃。
    */
-  if (pathname === '/admin') {
-    const url = req.nextUrl.clone()
-    url.pathname = '/admin/'
-    return NextResponse.redirect(url)
-  }
-
-  if (pathname.startsWith('/admin/')) {
+  /*
+   * ⚠ 不能 redirect 到 /admin/（2026-11-27 升 Next 15.5.29 時發現）：Next 內建的
+   * trailing-slash 正規化會先把 /admin/ 308 成 /admin，再由這裡導回 /admin/，形成無限迴圈；
+   * 新版的 `nextUrl.clone()` 還會把設定的結尾斜線吃掉，變成 /admin 307 到 /admin 自己。
+   * 後台 SPA 已經兩種寫法都吃，所以 /admin 直接 rewrite，網址留在 /admin。
+   */
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return NextResponse.rewrite(new URL('/admin/index.html', req.url))
   }
 

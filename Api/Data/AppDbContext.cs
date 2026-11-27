@@ -181,9 +181,35 @@ public class AppDbContext(
             }
         }
 
+        SanitizeRichText();
         CollectDroppedMediaPaths();
 
         return base.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// 所有名稱以 <c>Html</c> 結尾的字串欄位（News.BodyHtml、Faq.AnswerHtml、Solution.IntroHtml…）
+    /// 存檔前一律過 <see cref="RichTextSanitizer"/>。放在 SaveChanges 而不是各個 handler：
+    /// 新增富文本欄位或新的寫入路徑（匯入、批次）時不會漏掉（2026-11-27 弱點掃描）。
+    /// 必須在 <see cref="CollectDroppedMediaPaths"/> 之前——那裡比對的是清洗後實際存進去的 &lt;img src&gt;。
+    /// </summary>
+    private void SanitizeRichText()
+    {
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified)) continue;
+
+            foreach (var prop in entry.Properties)
+            {
+                if (prop.Metadata.ClrType != typeof(string) || !prop.Metadata.Name.EndsWith("Html", StringComparison.Ordinal))
+                    continue;
+                if (entry.State == EntityState.Modified && !prop.IsModified) continue;
+
+                var raw   = prop.CurrentValue as string;
+                var clean = RichTextSanitizer.Sanitize(raw);
+                if (!string.Equals(raw, clean, StringComparison.Ordinal)) prop.CurrentValue = clean;
+            }
+        }
     }
 
     /// <summary>

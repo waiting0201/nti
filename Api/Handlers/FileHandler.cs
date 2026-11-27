@@ -38,7 +38,23 @@ public sealed class FileHandler(IBlobStorageService blobs)
         var file = await blobs.DownloadAsync(UploadRules.Containers.Media, path)
             ?? throw AppException.NotFound("檔案");
 
-        req.HttpContext.Response.Headers.CacheControl = $"public, max-age={CacheSeconds}, immutable";
-        return new FileStreamResult(file.Content, file.ContentType);
+        var headers = req.HttpContext.Response.Headers;
+        headers.CacheControl = $"public, max-age={CacheSeconds}, immutable";
+
+        // 這條是匿名、從 API 來源 inline 回檔案（2026-11-27 弱點掃描）：
+        // - Content-Type 依副檔名查表，不用 Blob 上存的值（舊檔存的是上傳端送來的，可能是 text/html）
+        // - nosniff：不讓瀏覽器自己猜成 HTML
+        // - CSP sandbox：SVG 直接開啟時裡面的 <script> 不會執行；<img> 引用不受影響（本來就不跑腳本）。
+        //   PDF 不加——Chrome 的內建 PDF 檢視器在 sandbox 下會顯示空白
+        // - 文件類（docx／xlsx／zip／未知）一律 attachment，不在瀏覽器裡開
+        var contentType = UploadRules.MediaContentType(path);
+        headers.XContentTypeOptions = "nosniff";
+        if (contentType != "application/pdf")
+            headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+
+        if (contentType.StartsWith("image/", StringComparison.Ordinal) || contentType == "application/pdf")
+            return new FileStreamResult(file.Content, contentType);
+
+        return new FileStreamResult(file.Content, contentType) { FileDownloadName = Path.GetFileName(path) };
     }
 }

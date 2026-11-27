@@ -8,3 +8,9 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+
+# 資安：next 15.5.x 內釘的 postcss 8.4.31 有 4 筆通報（build 時才用，非對外攻擊面），
+# 同大版號拉到已修補版。sharp 0.35 為大改版且本站不走圖片優化，維持 next 的版本。
+overrides:
+  postcss: ^8.5.23
+  source-map-js: ^1.2.2

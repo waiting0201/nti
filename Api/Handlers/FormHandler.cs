@@ -63,8 +63,8 @@ public sealed class FormHandler(
         var now = Clock.UtcNow;
         var quote = new QuoteRequest
         {
-            FullName               = dto.FullName!.Trim(),
-            Company                = dto.Company!.Trim(),
+            FullName               = OneLine(dto.FullName)!,
+            Company                = OneLine(dto.Company)!,
             Email                  = dto.Email!.Trim(),
             Phone                  = dto.Phone?.Trim(),
             SolutionId             = dto.SolutionId ?? await SolutionIdByCodeAsync(dto.SolutionCode),
@@ -122,9 +122,9 @@ public sealed class FormHandler(
         var now = Clock.UtcNow;
         var message = new ContactMessage
         {
-            Name        = dto.Name!.Trim(),
+            Name        = OneLine(dto.Name)!,
             Email       = dto.Email!.Trim(),
-            Company     = dto.Company?.Trim(),
+            Company     = OneLine(dto.Company),
             Phone       = dto.Phone?.Trim(),
             Message     = dto.Message!.Trim(),
             ConsentAt   = now,
@@ -454,10 +454,25 @@ public sealed class FormHandler(
 
     private static void RequireEmail(string email)
     {
-        // 不做完整 RFC 驗證：真正的驗證是寄得出去。這裡只擋明顯打錯的。
-        if (!email.Contains('@') || email.StartsWith('@') || email.EndsWith('@'))
+        // 不做完整 RFC 驗證：真正的驗證是寄得出去。但必須是「恰好一組、不帶顯示名稱」的位址——
+        // 這個值會進確認信的 To 與通知信的 Reply-To，而 MailMessage 的 To.Add 接受逗號分隔多組：
+        // 填 "a@x.com,b@y.com,…" 就能讓 NTI 的 SMTP 以官方名義把確認信（含攻擊者寫的需求說明）
+        // 寄給任意人；填 "ceo@nti-printing.com <evil@x.com>" 則讓同仁看到偽造的寄件人（2026-11-27 弱點掃描）
+        var trimmed = email.Trim();
+        if (trimmed.IndexOfAny([',', ';', '<', '>', '"', '\r', '\n', ' ']) >= 0
+            || !System.Net.Mail.MailAddress.TryCreate(trimmed, out var parsed)
+            || !string.Equals(parsed.Address, trimmed, StringComparison.OrdinalIgnoreCase)
+            || !string.IsNullOrEmpty(parsed.DisplayName)
+            || parsed.Host.Length == 0)
             throw AppException.BadRequest(ErrorCodes.ValidationFormat, "email 格式不正確。");
     }
+
+    /// <summary>
+    /// 姓名、公司會進通知信主旨；含 CR／LF 時 <c>MailMessage.Subject</c> 直接丟例外，
+    /// 那則通知就寄不出去（被記成 Failed，同仁不知道有新單）。收成單行。
+    /// </summary>
+    private static string? OneLine(string? value) =>
+        value is null ? null : System.Text.RegularExpressions.Regex.Replace(value.Trim(), @"[\p{Cc}\u2028\u2029]+", " ");
 
     private static void RequireConsent(bool consent)
     {

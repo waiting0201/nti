@@ -962,6 +962,37 @@ git push Remote_GitHub    # ← 這一步才觸發部署
     本來就有這個狀態，後台看得到、可以救回來，比讓客戶的生意消失好
 - mockup 預覽站（Cloudflare Pages `nti-mockup`）**設計定案後下線**
 
+### 🛡 弱點掃描（2026-11-27）
+
+範圍：npm／NuGet 相依套件、API（認證授權、注入、上傳、表單、外送呼叫）、前台與後台（XSS、轉址、標頭）。
+
+**已修**
+- 🔴 `next` 15.5.4 → **15.5.29**：原版本帶 4 個 critical（含 RSC flight protocol 未驗證 RCE），共 38 筆通報。
+  React 同步升到 19.1.10、vite 升到 6.4.4，`pnpm-workspace.yaml` 以 override 把 postcss／source-map-js 拉到修補版。
+  NuGet 無已知弱點。
+- 🔴 **富文本儲存型 XSS**：清洗原本只跑在後台瀏覽器，直接打 API 就能存入 `<img onerror>`，前台原樣輸出；
+  前台與 `/admin/` 同源、token 在 localStorage → 低權限編輯者可偷超管 token。
+  現在 `AppDbContext.SaveChangesAsync` 對所有 `*Html` 欄位套 `RichTextSanitizer`（HtmlSanitizer，白名單與編輯器一致，正常內容逐字不變）。
+  ⚠ 既有資料未回頭清洗（來源是種子 SQL 與已過前端清洗的後台存檔）。
+- 🔴 **媒體上傳 Content-Type 由上傳端決定**：改成依副檔名查表；`/files/media/*` 一律依副檔名回型別、加 `nosniff` 與 CSP sandbox，文件類改為下載。舊 Blob 不必修。
+- 🟠 **公開表單 email 可塞多組位址**（確認信變成以 NTI 名義寄給任意人）：改為只收單一、不帶顯示名稱的位址；姓名／公司收成單行（換行會讓通知信寄不出去）。
+- 🟠 **圖片解壓炸彈**：解碼前檢查像素，上限 50MP。
+- 🟠 **CSV 匯出公式注入**：報價與轉址匯出共用 `CsvCell.Escape`，`= + - @` 開頭補 `'`。
+- 🟠 **登入時間差可列舉帳號**：帳號不存在時也跑一次 BCrypt。
+- 🟠 **reCAPTCHA 沒設 secret 時放行** → 非本機（`AZURE_FUNCTIONS_ENVIRONMENT≠Development`）改為退件。
+- 🟠 **前台沒有任何安全標頭** → 加 `X-Frame-Options`／`frame-ancestors`、`nosniff`、HSTS、`Referrer-Policy`、`Permissions-Policy`，關掉 `X-Powered-By`。
+- 🟡 CMS 連結（認證／客戶 logo、頁尾社群）擋 `javascript:` 等協定（`lib/safe-href.ts`，`A` 元件一併套用）。
+- 🟡 帳號管理：降權或停用也要保留至少一位可用超管；不能改自己的角色。
+- 🐞 順帶修：升級 Next 後 `/admin/` 會無限轉址（Next 的去斜線 308 與 middleware 的補斜線互相打架），`/admin` 改為直接 rewrite。
+
+**待決定（需要你拍板）**
+- **token 無法撤銷**：停用／刪除／改密碼／降權後，舊 token 仍有效到過期（60 分鐘）。修法是 JWT 加版本號、每次後台請求查一次 DB，需一支 migration。
+- **後台 token 存 localStorage**：改 HttpOnly cookie＋CSRF 防護要前後端一起改；短期靠完整 CSP 補。
+- **完整 CSP（script-src）**：layout 有 inline script 與 JSON-LD，要先改 nonce 才能上。
+- **edit 權限可經 PUT 直接上架**（並繞過「兩語系齊備」檢查）：現有角色打不到，新增自訂角色前要修。
+- **轉址落點可指向任意外站**：屬 `redirect.edit` 高信任權限，要不要限網域白名單。
+- 密碼最短 6 碼（客戶決定）；登入無 IP rate limit（見上）；sharp 0.35 大改版未升（本站不走圖片優化，執行期碰不到）。
+
 ---
 
 ## 七、上線前 checklist

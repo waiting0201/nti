@@ -25,6 +25,30 @@ public static class UploadRules
     /// </summary>
     public static readonly string[] DocumentExtensions = [".pdf", ".docx", ".xlsx", ".zip"];
 
+    /// <summary>
+    /// 後台圖片與文件（media 容器）的 Content-Type：與 <see cref="QuoteAttachmentContentTypes"/> 同理，
+    /// <b>由副檔名決定</b>。原本存的是上傳端送來的 <c>file.ContentType</c>——送 <c>text/html</c>
+    /// 就會從 API 來源以 HTML 回出去（2026-11-27 弱點掃描）。<see cref="Handlers.FileHandler"/>
+    /// 讀取時也查這張表，所以舊的 Blob 不必回頭修。
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> MediaContentTypes =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"]  = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"]  = "image/png",
+            [".webp"] = "image/webp",
+            [".svg"]  = "image/svg+xml",
+            [".pdf"]  = "application/pdf",
+            [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            [".zip"]  = "application/zip",
+        };
+
+    /// <summary>不在 <see cref="MediaContentTypes"/> 裡的副檔名一律當二進位下載，絕不讓瀏覽器猜。</summary>
+    public static string MediaContentType(string fileName) =>
+        MediaContentTypes.TryGetValue(Path.GetExtension(fileName), out var type) ? type : "application/octet-stream";
+
     /// <summary>報價附件單檔上限 20MB。</summary>
     public const long QuoteAttachmentMaxBytes = 20 * 1024 * 1024;
 

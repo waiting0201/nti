@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { A } from './A'
+import { safeHref } from '@/lib/safe-href'
 import { T } from '@/lib/t'
 import { withLocale, type Locale } from '@/lib/i18n'
 import { mediaUrl } from '@/lib/media'
@@ -70,7 +71,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <p>The Courage to Print Green — sustainable packaging printing from Tainan, Taiwan.</p>
             <div className="fsocial">
               {social.map((item, i) => {
-                const href = settings?.[item.key]
+                const href = safeHref(settings?.[item.key])
                 return (
                   <Fragment key={item.key}>
                     {i > 0 && ' '}

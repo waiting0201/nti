@@ -6,6 +6,7 @@ import type { NextConfig } from 'next'
  */
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
 
   // SWA Free 單一環境上限 250MB。standalone 是必須，不是最佳化選項。
   // 產物由 scripts/pack-standalone.mjs 收尾（見 package.json 的 postbuild）。
@@ -31,6 +32,31 @@ const nextConfig: NextConfig = {
 
   // 後台（public/admin）的 SPA fallback 在 src/middleware.ts —— 那裡才擋得住
   // /[locale]/* 動態路由的碰撞，原因見該檔註解。
+
+  /**
+   * 安全標頭（2026-11-27 弱點掃描前一個都沒有）。前台與後台 /admin/ 同源，
+   * 這組同時套到兩者：
+   * - frame-ancestors／X-Frame-Options：後台不能被別站用 iframe 套住做點擊劫持
+   * - nosniff：上傳檔與 API 代理回的檔案不讓瀏覽器猜型別
+   * - HSTS：不加 includeSubDomains／preload——客戶網域的其他子網域是否全為 HTTPS 我們無法保證
+   * - CSP 的 script-src 尚未加：layout 有 inline script（字型、首屏 reveal）與 JSON-LD，
+   *   要先改成 nonce 才能上，否則整站行為會壞
+   */
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+        ],
+      },
+    ]
+  },
 }
 
 export default nextConfig

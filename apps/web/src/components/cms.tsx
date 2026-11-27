@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { A } from '@/components/A'
+import { safeHref } from '@/lib/safe-href'
 import {
   cmsMedia,
   type Banner,
@@ -758,7 +759,7 @@ export function ClientLogos({ items, duplicate = false }: { items: ClientLogo[];
       {items.map((c) => {
         const img = <img src={cmsMedia(c.logoPath)} alt={c.name} loading="lazy" />
         return c.linkUrl ? (
-          <a key={c.id} href={c.linkUrl} target="_blank" rel="noopener noreferrer" tabIndex={duplicate ? -1 : undefined}>
+          <a key={c.id} href={safeHref(c.linkUrl)} target="_blank" rel="noopener noreferrer" tabIndex={duplicate ? -1 : undefined}>
             {img}
           </a>
         ) : (

@@ -32,6 +32,9 @@ public sealed class AuthHandler(
     /// <summary>密碼長度下限（2026-09-06 由 8 放寬為 6；前端 Login.tsx 同步）。</summary>
     public  const int  MinPasswordLength = 6;
 
+    /// <summary>帳號不存在時拿來陪跑 Verify 的雜湊；用同一個 hasher 產生，成本因子與真雜湊相同。</summary>
+    private static string? DummyHash;
+
     public async Task<IActionResult> AdminLoginAsync(HttpRequest req)
     {
         var dto = await req.ReadFromJsonAsync<LoginDto>() ?? new LoginDto();
@@ -46,8 +49,15 @@ public sealed class AuthHandler(
         var username = dto.Username.Trim();
         var user     = await db.AdminUser.FirstOrDefaultAsync(x => x.Username == username && !x.IsDeleted);
 
-        // 帳號不存在與密碼錯誤回同一個錯誤（docs/10 §7.4）：分開回等於送對方一個帳號列舉工具
-        if (user is null || !hasher.Verify(dto.Password, user.PasswordHash))
+        // 帳號不存在與密碼錯誤回同一個錯誤（docs/10 §7.4）：分開回等於送對方一個帳號列舉工具。
+        // 帳號不存在時也要對假雜湊跑一次 Verify——否則它不跑 BCrypt、幾毫秒就回，
+        // 用回應時間就能分辨帳號存不存在，上面那條等於白做（2026-11-27 弱點掃描）
+        if (user is null)
+        {
+            hasher.Verify(dto.Password, DummyHash ??= hasher.Hash(Guid.NewGuid().ToString()));
+            throw new AppException(ErrorCodes.AuthInvalidCredentials, "帳號或密碼錯誤。", 401);
+        }
+        if (!hasher.Verify(dto.Password, user.PasswordHash))
             throw new AppException(ErrorCodes.AuthInvalidCredentials, "帳號或密碼錯誤。", 401);
 
         if (!user.IsActive)

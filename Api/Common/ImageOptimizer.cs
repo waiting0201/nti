@@ -15,6 +15,9 @@ public static class ImageOptimizer
     /// <summary>WebP 品質。與 2026-09-09 mockup 素材批次轉檔用的 q82 一致。</summary>
     public const int Quality = 82;
 
+    /// <summary>單張上限 50MP（約 8660×5770）。docs/09 建議的最大尺寸是 2560 寬，遠在其下。</summary>
+    public const long MaxPixels = 50_000_000;
+
     public sealed record Optimized(byte[] Content, int Width, int Height);
 
     /// <summary>
@@ -29,6 +32,13 @@ public static class ImageOptimizer
         using var data  = SKData.Create(input);
         using var codec = data is null ? null : SKCodec.Create(data);
         if (codec is null || codec.FrameCount > 1) return null;
+
+        // 解壓炸彈：10MB 內的 PNG 可以宣告 30000×30000（解開約 3.6GB），直接把 Functions host
+        // OOM 掉、連帶所有端點。像素數在解碼前就讀得到（檔頭），先擋（2026-11-27 弱點掃描）。
+        // 拋 AppException 而不是回 null：回 null 會「改存原檔」，炸彈就進了 Blob、改炸訪客的瀏覽器
+        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels)
+            throw AppException.BadRequest(ErrorCodes.UploadSize,
+                $"圖片尺寸 {codec.Info.Width}×{codec.Info.Height} 過大，請先縮小到 {MaxPixels / 1_000_000} 百萬像素以內。");
 
         using var decoded = SKBitmap.Decode(codec);
         if (decoded is null) return null;
