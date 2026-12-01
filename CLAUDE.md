@@ -41,6 +41,7 @@ NTI Printing 官方網站建置案。NTI 為包裝印刷廠，品牌精神為
 | [品牌簡報：首頁版型](reference/NTI_Brand_Deck_首頁版型.pptx) | 客戶 2026-09-01 版首頁內容順序與 What We Do／Why NTI／Proof 三區塊的文案與配色稿 |
 | [現有網站盤點與內容遷移](reference/現有網站盤點與內容遷移.md) | 舊站 nti-printing.com 頁面/內容盤點、新舊頁面對應、缺漏頁面與待製內容、待決策點 |
 | [舊站 301 對照表](reference/舊站301對照表.md) | 舊站 229 條網址逐條的轉址落點與覆蓋率（由 `tools/check-legacy-redirects.mjs --write` 產生） |
+| [線上估價功能規劃（PDF）](reference/output/NTI_線上估價功能規劃.pdf) | 給客戶看的提案：標準盒型線上即時估價的前台／後台架構、15 款建議盒型、分階段（3D 預覽、AI）與 NTI 待提供事項（HTML 原始檔同目錄）。**草案，尚未納入本期範圍** |
 | [SEO 驗收對照表](reference/output/SEO驗收對照表.md) | 客戶《SEO 驗收檢核表》40 條逐條對照本專案現況：可驗收／有落差／待客戶提供，含行動清單（Excel 版與產生器同在 `reference/output/`） |
 | [**後端專案說明**](Api/README.md) | `Api/`：Azure Functions .NET 10 API——本機執行、結構、預設拒絕授權與雙 audience 的注意事項 |
 | [前端專案說明](apps/web/README.md) | `apps/web/`：Next.js 公開站——結構、素材同步、版面一致性怎麼保證、`verify:markup` 驗收閘 |
