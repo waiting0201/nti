@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { splitLocale } from '@/lib/i18n'
 import { tr } from '@/lib/t-client'
+import { mediaUrl } from '@/lib/media'
 
 type Item = { src: string; cap: string; fit?: string }
 
@@ -58,7 +59,8 @@ export function FacilityExplorer({ overrides }: { overrides?: Record<string, str
     function facShow() {
       const list = SETS[curSet]
       const s = list[curIdx]
-      facImg!.src = s.src
+      // 清單是 mockup 的相對路徑；正式站素材在 Blob，要補 base（SSR 的第一張已經補了，這裡漏掉就是第二張起全破圖）
+      facImg!.src = mediaUrl(s.src)
       facImg!.style.objectFit = s.fit || 'cover'
       facCap!.innerHTML = tr(locale, s.cap, overrides) + ' <span class="fac-count">' + (curIdx + 1) + ' / ' + list.length + '</span>'
       facImg!.alt = facCap!.textContent ?? ''

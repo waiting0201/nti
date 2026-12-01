@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { splitLocale } from '@/lib/i18n'
 import { tr } from '@/lib/t-client'
+import { mediaUrl } from '@/lib/media'
 
 export type ShowcaseItem = { src: string; name: string; cap: string }
 type Item = ShowcaseItem
@@ -64,8 +65,9 @@ export function ProductShowcase({ cms = {}, overrides }: {
     function psShow() {
       const set = SETS[curSet]
       const s = set.items[curIdx]
-      psImg!.src = s.src
+      // 後台品項卡已是完整網址；寫死的 mockup 清單是 /assets/ 相對路徑，要補 Blob base
       const own = fromCms.has(curSet)
+      psImg!.src = own ? s.src : mediaUrl(s.src)
       psName!.textContent = own ? s.name : text(s.name)
       psName!.insertAdjacentHTML('beforeend', ' <span class="fac-count">' + (curIdx + 1) + ' / ' + set.items.length + '</span>')
       psCap!.textContent = own ? s.cap : text(s.cap)
