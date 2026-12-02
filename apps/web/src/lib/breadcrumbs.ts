@@ -26,7 +26,7 @@ export const BREADCRUMBS: Record<string, Crumb[]> = {
   "/blog": [
     {"en":"Home","zh":"首頁","path":"/"},
     {"en":"Insights","zh":"知識中心","path":"/insights"},
-    {"en":"Green Vlog","zh":"綠色 Vlog"},
+    {"en":"Green Vlog","zh":"綠色部落格"},
   ],
   "/cardboard": [
     {"en":"Home","zh":"首頁","path":"/"},

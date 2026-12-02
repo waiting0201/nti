@@ -4145,7 +4145,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Green Vlog",
-        "zh": "綠色 Vlog",
+        "zh": "綠色部落格",
         "kind": "text",
         "section": "Insights",
         "count": 1
@@ -4265,7 +4265,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Green Vlog",
-        "zh": "綠色 Vlog",
+        "zh": "綠色部落格",
         "kind": "text",
         "section": "頁首",
         "count": 2,

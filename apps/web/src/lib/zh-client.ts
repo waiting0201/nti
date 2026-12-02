@@ -37,7 +37,7 @@ export const ZH_CLIENT: Record<string, string> = {
   "Glued bottom carries more weight while staying easy to assemble — the choice for heavier products.": "黏合底部能承載更多重量，同時保持易組裝 —— 較重產品的首選。",
   "Glued or crossed bottom with a built-in handle — no extra carrier bag needed. Popular for gift boxes, cakes, and takeaway.": "黏底或交叉底並內建提把 —— 不需另外的提袋。常見於禮盒、蛋糕與外帶。",
   "Gluing Box": "糊盒",
-  "Green Vlog": "綠色 Vlog",
+  "Green Vlog": "綠色部落格",
   "Hand Bags": "手提袋",
   "Hand-Carry Box": "手提盒",
   "Heidelberg Speedmaster CD-102 press line": "海德堡 Speedmaster CD-102 印刷產線",

@@ -37,7 +37,7 @@ export const MENU_LABEL: Record<string, { zh: string; en: string; from?: LabelSo
   'green-csr': { zh: '綠色 CSR', en: 'Green CSR', from: 'reserved' },
   insights: { zh: '知識中心', en: 'Insights' },
   'news-list': { zh: '最新消息', en: 'Latest News' },
-  'green-vlog': { zh: '綠色 Vlog', en: 'Green Vlog' },
+  'green-vlog': { zh: '綠色部落格', en: 'Green Vlog' },
   faq: { zh: '常見問題', en: 'FAQ' },
   'industry-trends': { zh: '產業趨勢', en: 'Industry Trends' },
   careers: { zh: '人才招募', en: 'Careers', from: 'footer' },
