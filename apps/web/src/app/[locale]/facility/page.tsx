@@ -49,7 +49,7 @@ export default async function Page({ params }: Props) {
           <div className="fe-card reveal" data-d="1" id="pre-press">
             <div className="fe-img"><img src={mediaUrl("/assets/ref-sol-mid5.webp")} alt="NTI technician handling freshly printed sheets" /></div>
             <div className="fe-body">
-              <span className="fe-step"><b>01</b>Prepress Equipment <span className="zh">印前設備</span></span>
+              <span className="fe-step"><b>01</b>Prepress Equipment</span>
               <h3>Direct to plate, in house</h3>
               <p>NTI Printing utilizes the world&rsquo;s most advanced prepress output software, integrated with a CTP (Computer-to-Plate) direct plate-making system. Coupled with a precise plate production control process, this ensures that the printing dots are accurately rendered, achieving faithful color reproduction in the final print.</p>
               <ul className="fe-specs">
@@ -63,7 +63,7 @@ export default async function Page({ params }: Props) {
           <div className="fe-card reveal" data-d="2" id="eco-printing">
             <div className="fe-img"><img src={mediaUrl("/assets/ref-sol-mid4.webp")} alt="Heidelberg offset press line" /></div>
             <div className="fe-body">
-              <span className="fe-step"><b>02</b>Environmentally Friendly Printing <span className="zh">環保印刷流程</span></span>
+              <span className="fe-step"><b>02</b>Environmentally Friendly Printing</span>
               <h3>German presses with in-line varnishing &mdash; including a carbon-balanced line</h3>
               <p>Heidelberg Press varnishing in line, to shorten the lead time and keep good quality at the same time. We also introduce an environmentally friendly system into the printing procedure.</p>
               <ul className="fe-specs">
@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
           <div className="fe-card reveal" data-d="3" id="post-press">
             <div className="fe-img"><img src={mediaUrl("/assets/ps-box1.jpg")} alt="Cut and folded box sample" /></div>
             <div className="fe-body">
-              <span className="fe-step"><b>03</b>Post-Press Processing <span className="zh">印後加工</span></span>
+              <span className="fe-step"><b>03</b>Post-Press Processing</span>
               <h3>Die-cutting, gluing, window patching and wrapping &mdash; all in-house</h3>
               <p>NTI Printing uses the most advanced die-cutting machines, automated gluing machines, and heat shrink film equipment to achieve high-efficiency production and deliver high-quality packaging products.</p>
               <ul className="fe-specs">
@@ -94,7 +94,7 @@ export default async function Page({ params }: Props) {
           <div className="fe-card reveal" data-d="4" id="quality">
             <div className="fe-img"><img src={mediaUrl("/assets/fac-qc-exact.png")} alt="X-Rite eXact spectrophotometer used for press-side colour measurement" /></div>
             <div className="fe-body">
-              <span className="fe-step"><b>04</b>Quality Inspection <span className="zh">品質檢驗</span></span>
+              <span className="fe-step"><b>04</b>Quality Inspection</span>
               <h3>Quality You Can Measure</h3>
               <p>NTI conducts strict quality control throughout every production stage &mdash; from materials to finished goods. Each print is tested for accuracy, durability, and consistency using precision tools such as:</p>
               <ul className="fe-specs">
