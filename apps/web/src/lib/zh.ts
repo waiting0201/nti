@@ -437,6 +437,7 @@ export const ZH: Record<string, string> = {
   "Publishing & Stationery": "出版與文具",
   "Home & Lifestyle": "居家與生活",
   "Industrial & Consumer Goods": "工業與消費性產品",
+  "Textiles": "紡織業",
   "Quantity *": "數量 *",
   "Size (L×W×H mm)": "尺寸（長×寬×高 mm）",
   "Material preference": "材料偏好",

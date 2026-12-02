@@ -2820,7 +2820,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Industries / Applications",
-        "zh": "產業與解決方案",
+        "zh": "產業應用",
         "kind": "text",
         "section": "Industries / Applications",
         "count": 1
@@ -2891,6 +2891,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Industrial & Consumer Goods",
         "zh": "工業與消費性產品",
+        "kind": "text",
+        "section": "Industries / Applications",
+        "count": 1
+      },
+      {
+        "en": "Textiles",
+        "zh": "紡織業",
         "kind": "text",
         "section": "Industries / Applications",
         "count": 1
@@ -2952,7 +2959,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Industries / Applications",
-        "zh": "產業與解決方案",
+        "zh": "產業應用",
         "kind": "text",
         "section": "Industries / Applications",
         "count": 1
@@ -3028,8 +3035,15 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
+        "en": "Textiles",
+        "zh": "紡織業",
+        "kind": "text",
+        "section": "Industries / Applications",
+        "count": 1
+      },
+      {
         "en": "Case Studies & Photos",
-        "zh": "案例分享",
+        "zh": "精選案例",
         "kind": "text",
         "section": "Case Studies & Photos",
         "count": 1
@@ -4941,6 +4955,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Industrial & Consumer Goods",
         "zh": "工業與消費性產品",
+        "kind": "text",
+        "section": "Get a Quote",
+        "count": 1
+      },
+      {
+        "en": "Textiles",
+        "zh": "紡織業",
         "kind": "text",
         "section": "Get a Quote",
         "count": 1

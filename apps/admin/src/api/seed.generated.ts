@@ -1,6 +1,6 @@
 /* 由 scripts/build-seed.mjs 自 db/seed/*.sql 與 mockup/*.html 產生 —— 請勿手改。
    重新產生：npm run seed
-   筆數：category=51  page=29  solution=4  solution-item=15  home-banner=3  news=12  project=6  faq=8  job=5  trend=5  certification=14  client=6  facility=21  vlog=4  supplier-notice=5  supplier-spec=4  redirect=226 */
+   筆數：category=52  page=29  solution=4  solution-item=15  home-banner=3  news=12  project=6  faq=8  job=5  trend=5  certification=14  client=6  facility=21  vlog=4  supplier-notice=5  supplier-spec=4  redirect=226 */
 import type { Row } from './types'
 
 export const SEED: Record<string, Row[]> = {
@@ -602,6 +602,21 @@ export const SEED: Record<string, Row[]> = {
         },
         "en": {
           "name": "Industrial & Consumer Goods"
+        }
+      }
+    },
+    {
+      "id": "Industry:textiles",
+      "categoryType": "Industry",
+      "code": "textiles",
+      "sortOrder": 110,
+      "isActive": true,
+      "i18n": {
+        "zh": {
+          "name": "紡織業"
+        },
+        "en": {
+          "name": "Textiles"
         }
       }
     },

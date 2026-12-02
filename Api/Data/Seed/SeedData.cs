@@ -160,6 +160,8 @@ internal static class SeedData
         new() { Id = 38, CategoryType = "Industry", Code = "publishing", SortOrder = 80, IsActive = true, CreatedAt = SeedAt },
         new() { Id = 39, CategoryType = "Industry", Code = "home-lifestyle", SortOrder = 90, IsActive = true, CreatedAt = SeedAt },
         new() { Id = 40, CategoryType = "Industry", Code = "industrial", SortOrder = 100, IsActive = true, CreatedAt = SeedAt },
+        // Industry/textiles（2026-12-02 追加）不在這裡：Id 是 IDENTITY、正式庫已有後台自建分類，HasData 寫死 Id 會撞號。
+        // 改由 db/content/410_industry_textiles.sql 依 Code 冪等補入。
         new() { Id = 41, CategoryType = "QuoteMaterial", Code = "fsc", SortOrder = 10, IsActive = true, CreatedAt = SeedAt },
         new() { Id = 42, CategoryType = "QuoteMaterial", Code = "recycled", SortOrder = 20, IsActive = true, CreatedAt = SeedAt },
         new() { Id = 43, CategoryType = "QuoteMaterial", Code = "kraft", SortOrder = 30, IsActive = true, CreatedAt = SeedAt },

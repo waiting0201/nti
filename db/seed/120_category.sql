@@ -1,12 +1,13 @@
 /* =============================================================================
    120_category.sql  —  分類主檔 + 中英名稱（docs/08 §6.2）
    =============================================================================
-   九種 CategoryType 共 44 筆；CategoryI18n 中英各一 → 88 列。
+   九種 CategoryType 共 45 筆；CategoryI18n 中英各一 → 90 列。
+   （Industry/textiles 為 2026-12-02 追加，EF 種子沒有這筆，既有庫靠 db/content/410 補。）
    自然鍵 (CategoryType, Code) 冪等；Id 由 IDENTITY 產生（客戶可自行增刪分類，
    不像 Role/Solution/Page 需要跨環境固定 Id）。
 
    命名原則：Code 是程式契約（建立後不可改），顯示名則跟隨 mockup 的客戶定案文案。
-   Industry 的英文名以 mockup/projects.html #industries 的十項為準（該處是客戶定案的
+   Industry 的英文名以 mockup/printing-projects.html #industries 的清單為準（該處是客戶定案的
    完整清單）；mockup/get-a-quote.html 原本只有 5 項且命名不同，已於 2026-09-02
    補齊為同一份十項。Material 的英文名則以 get-a-quote.html 的措辭為準。
    → 三處（DB 種子、projects.html、get-a-quote.html）現已完全一致。
@@ -70,6 +71,7 @@ INSERT @src (CategoryType, Code, SortOrder, NameZh, NameEn) VALUES
  ('Industry','publishing',          80, N'出版文具',     N'Publishing & Stationery'),
  ('Industry','home-lifestyle',      90, N'居家生活',     N'Home & Lifestyle'),
  ('Industry','industrial',         100, N'工業與消費品', N'Industrial & Consumer Goods'),
+ ('Industry','textiles',          110, N'紡織業',       N'Textiles'),         -- 2026-12-02 客戶追加
  -- 報價表單的材質偏好下拉；英文名逐字對齊 mockup/get-a-quote.html。
  -- 「No preference — advise me」即 MaterialCategoryId = NULL，不建分類列。
  ('QuoteMaterial','fsc',            10, N'FSC™ 認證紙板',    N'FSC™-certified board'),

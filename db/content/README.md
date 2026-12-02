@@ -371,3 +371,13 @@ sqlcmd -S <server> -d NTI -I -b -i db/content/390_solution_cover_home.sql
 ```bash
 sqlcmd -S <server> -d NTI -I -b -i db/content/400_trend_detail.sql
 ```
+
+## 410_industry_textiles.sql
+
+產業別追加「紡織業 Textiles」（2026-12-02）。Projects 頁產業圖示格、Solutions 頁產業標籤、報價表單產業下拉都多了一項，
+報價下拉的 value 是 `textiles`，API 依 Code 對到這個分類——**沒跑這支的庫，選紡織業送出的報價產業會是空的**。
+不放進 EF 種子：Category 的 Id 是 IDENTITY，客戶已在後台自建分類，HasData 寫死 Id 會撞號。冪等，後台改過的名稱不覆寫。
+
+```bash
+sqlcmd -S <server> -d NTI -I -b -i db/content/410_industry_textiles.sql
+```
