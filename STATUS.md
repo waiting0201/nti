@@ -210,6 +210,15 @@ mockup 內容（現況部署），設了就改吃 CMS。
 - 沒接 API 時清單頁照舊是 mockup 的五段（`verify:markup` 不受影響），詳細頁 404
 - ⚠ 5 筆的網址代稱、SEO 標題／搜尋摘要是我方初稿，待客戶校閱
 
+### ✅ 產業別追加「紡織業 Textiles」（2026-12-02）
+
+Projects 頁產業圖示格（第 11 項）、Solutions 頁產業標籤、報價表單產業下拉（`value="textiles"`）、後台產業分類 `Industry/textiles` 同步加上。
+分類不走 EF 種子（Category 是 IDENTITY，正式庫已有後台自建分類，寫死 Id 會撞號），改由 `db/content/410_industry_textiles.sql` 依 Code 冪等補入。
+
+- `verify:markup` 43 頁一致；中英各 3 頁實測顯示正確
+- `db/content/410_industry_textiles.sql`：✅ 正式庫已執行（2026-12-02，Tim）
+- ⬜ Projects 頁桌機一排 5 個，第三排只剩「紡織業」一個靠左，版面待確認
+
 ### ✅ 稽核「後台改得到、前台卻讀另一份」（2026-11-13）
 
 逐一對照後台 23 個單元的欄位 → API → 前台每一頁。已修：
