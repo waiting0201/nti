@@ -4449,59 +4449,541 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "NTI Printing has been printing in Tainan for over three decades, and reinvesting in low-carbon production for the last ten. If you want your work to show up in a measurable carbon number as well as on a shelf, this is a good place to do it.",
-        "zh": "NTI Printing 在台南印刷已逾三十年，並在近十年持續投入低碳生產。如果你希望自己的工作不只出現在貨架上，也能反映在可量測的碳數字裡，這裡會是個好地方。",
+        "en": "Peace of mind at work",
+        "zh": "工作安心",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "A safe workplace",
+        "zh": "安全職場",
+        "kind": "text",
+        "section": "Careers",
+        "count": 2,
+        "tag": "h3"
+      },
+      {
+        "en": "Peace of mind in life",
+        "zh": "生活放心",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "A supportive environment",
+        "zh": "友善環境",
+        "kind": "text",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Learning with purpose",
+        "zh": "學習用心",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Talent development",
+        "zh": "人才培育",
+        "kind": "text",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Innovation in technology",
+        "zh": "技術創新",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Smart manufacturing",
+        "zh": "智慧製造",
+        "kind": "text",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Sustainability at heart",
+        "zh": "永續有心",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "A green company",
+        "zh": "綠色企業",
+        "kind": "text",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "A future to grow into",
+        "zh": "發展有望",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Career growth",
+        "zh": "職涯成長",
+        "kind": "text",
+        "section": "Careers",
+        "count": 1
+      },
+      {
+        "en": "Not just a job, but a career worth building.",
+        "zh": "不只是一份工作，更是一份值得發展的事業。",
         "kind": "text",
         "section": "Careers",
         "count": 1
       },
       {
         "en": "Why NTI",
-        "zh": "為什麼選 NTI",
+        "zh": "為什麼選擇南台彩藝？",
+        "kind": "text",
+        "tag": "h2",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Stable company × Safe workplace × Smart manufacturing × Sustainable future",
+        "zh": "穩健企業 × 安全職場 × 智慧製造 × 永續未來",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "Modern Heidelberg and HP lines, maintained properly",
-        "zh": "妥善保養的海德堡與 HP 現代化產線",
+        "en": "More than printing: we create lasting value for the packaging industry.",
+        "zh": "不只是印刷，更是創造包裝產業的未來價值。",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "Training budget and certification support",
-        "zh": "教育訓練預算與證照補助",
+        "en": "A stable company",
+        "zh": "企業穩健",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Over half a century in the industry, a solid base for the long term.",
+        "zh": "逾半世紀產業深耕，奠定長期發展基礎。",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "Profit sharing and performance bonus",
-        "zh": "盈餘分享與績效獎金",
+        "en": "A quality environment",
+        "zh": "優質環境",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Two international green building certifications and a friendly place to work.",
+        "zh": "雙國際綠建築評級認證，打造友善環境。",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "Group insurance above statutory cover",
-        "zh": "優於法定的團體保險",
+        "en": "We put occupational safety and employee health first, and keep improving working conditions.",
+        "zh": "重視職業安全與員工健康，持續改善作業環境。",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "Stable orders from international brands",
-        "zh": "來自國際品牌的穩定訂單",
+        "en": "Technology-led manufacturing",
+        "zh": "科技製造",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Automated equipment, digital printing and smart production management.",
+        "zh": "自動化設備、數位印刷及智慧生產管理。",
         "kind": "text",
         "section": "Why NTI",
         "count": 1
       },
       {
-        "en": "A real, audited sustainability programme",
-        "zh": "真正經過稽核的永續計畫",
+        "en": "Professional growth",
+        "zh": "專業成長",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Build industry know-how, cross-team collaboration and problem-solving skills.",
+        "zh": "累積產業技術、跨部門協作與問題解決能力。",
         "kind": "text",
         "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "A global outlook",
+        "zh": "國際視野",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Work to international quality standards and broaden your professional horizons.",
+        "zh": "接軌國際品質標準，拓展專業視野。",
+        "kind": "text",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "A sustainable future",
+        "zh": "永續未來",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Recognised with the National Sustainable Development Award, leading the green transition together.",
+        "zh": "國家永續發展獎肯定，共創綠色轉型。",
+        "kind": "text",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Many paths forward",
+        "zh": "多元發展",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Take part in the company’s transformation and open up new career paths.",
+        "zh": "參與企業轉型，開創多元職涯發展機會。",
+        "kind": "text",
+        "section": "Why NTI",
+        "count": 1
+      },
+      {
+        "en": "Six areas where NTI is growing",
+        "zh": "南台彩藝未來六大發展空間",
+        "kind": "text",
+        "tag": "h2",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Following industry trends, new technology and a sustainable future.",
+        "zh": "掌握產業趨勢・創新技術・永續未來",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Smart manufacturing & automation",
+        "zh": "智慧製造與自動化",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Automated equipment, production data, process optimisation",
+        "zh": "自動化設備、生產數據、製程優化",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "ESG & green packaging",
+        "zh": "ESG 與綠色包裝",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Low-carbon materials, carbon footprint, sustainable packaging",
+        "zh": "低碳包材、碳足跡、永續包裝",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Digital printing & higher-value work",
+        "zh": "數位印刷與高值化",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Customisation, short runs, premium packaging",
+        "zh": "客製化、小量多樣、精品包裝",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "International markets & brand partnerships",
+        "zh": "國際市場與品牌合作",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Global markets, brand clients, quality service",
+        "zh": "國際市場、品牌客戶、品質服務",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "AI & digital management",
+        "zh": "AI 與數位管理應用",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "AI applications, process optimisation, data analysis",
+        "zh": "AI 應用、流程優化、數據分析",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Professional & management development",
+        "zh": "專業與管理人才培育",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Technical expertise, management skills, dual career tracks",
+        "zh": "專業技術、管理職能、雙軌發展",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Grow with NTI and let your expertise shape the future.",
+        "zh": "與南台同行，讓專業成就未來！",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "Technology innovation × Sustainable growth × Thriving together",
+        "zh": "科技創新 × 永續發展 × 人才共好",
+        "kind": "text",
+        "section": "Six areas where NTI is growing",
+        "count": 1
+      },
+      {
+        "en": "How we hire",
+        "zh": "人才招募流程",
+        "kind": "text",
+        "tag": "h2",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "It starts with getting to know each other, and opens a new chapter in your career.",
+        "zh": "從認識彼此開始，開啟職涯新篇章！",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Step 1",
+        "zh": "STEP 01",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Application review",
+        "zh": "書面資料審查",
+        "kind": "text",
+        "tag": "h3",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "See our latest openings on",
+        "zh": "歡迎至",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "NTI Printing’s 104 job page",
+        "zh": "南台彩藝招募網站（104）",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": ". Applications sent through it are reviewed first.",
+        "zh": "了解最新職缺，透過此網站投遞履歷將會優先審查。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Reviewing applications and arranging interviews takes",
+        "zh": "應徵資料書面審查及面試安排約需",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "about a week",
+        "zh": "一周左右",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": ". Thank you for your patience.",
+        "zh": "的時間，請您靜候通知。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Step 2",
+        "zh": "STEP 02",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Interview invitation",
+        "zh": "安排及通知面試",
+        "kind": "text",
+        "tag": "h3",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "If your background fits the role, our HR team will contact you by phone or through 104 messages to confirm your interest.",
+        "zh": "若您的條件符合需求，招募 HR 將以電話或透過 104 聯絡信息詢問您的意願。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "If you would like to go ahead, we will invite you to an interview as soon as we can.",
+        "zh": "若您具面談意願，將會在最短的時間內通知您前來面試。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Please arrive on time for your scheduled interview.",
+        "zh": "請您於排定之面試時間準時赴約。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Step 3",
+        "zh": "STEP 03",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "The interview",
+        "zh": "進行面試",
+        "kind": "text",
+        "tag": "h3",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Please complete a short online personality assessment the day before your interview.",
+        "zh": "面試前一日請完成線上人格測驗。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "We look for the right person for the right role, and value every conversation with a candidate.",
+        "zh": "本著適才適所、人盡其才之精神，我們珍惜每一次與您接觸的機會。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Thank you for giving us the chance to get to know each other. We look forward to meeting you in person.",
+        "zh": "也謝謝您給予南台彩藝一個了解彼此的機會，期待與您的面對面晤談。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Step 4",
+        "zh": "STEP 04",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Interview results",
+        "zh": "面試結果通知",
+        "kind": "text",
+        "tag": "h3",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "After the interview we decide based on fit for the role. Successful candidates receive an offer letter.",
+        "zh": "面試後依職務適配度進行錄取決定，錄取將發出錄取通知書。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "Before your first day, please prepare the documents listed in the offer.",
+        "zh": "報到前請依通知內容準備相關報到文件。",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "We look forward to meeting you!",
+        "zh": "期待與您相遇！",
+        "kind": "text",
+        "section": "How we hire",
+        "count": 1
+      },
+      {
+        "en": "NTI Printing welcomes talented people to join us and create more possibilities together.",
+        "zh": "南台彩藝誠摯邀請優秀人才加入，與我們一起創造更多可能。",
+        "kind": "text",
+        "section": "How we hire",
         "count": 1
       },
       {
@@ -4770,8 +5252,22 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Quote with carbon estimate included",
-        "zh": "報價含碳排估算",
+        "en": "A formal quote within one business day",
+        "zh": "一個工作天內提供正式報價",
+        "kind": "text",
+        "section": "Get a Quote",
+        "count": 1
+      },
+      {
+        "en": "Sales contact",
+        "zh": "業務聯絡信箱",
+        "kind": "text",
+        "section": "Get a Quote",
+        "count": 1
+      },
+      {
+        "en": "service@nti-printing.com",
+        "zh": null,
         "kind": "text",
         "section": "Get a Quote",
         "count": 1
@@ -4841,197 +5337,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Product type *",
-        "zh": "產品類型 *",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Select…",
-        "zh": "請選擇⋯",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 2
-      },
-      {
-        "en": "Color Box Packaging",
-        "zh": "彩盒包裝",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Packaging Paperboard",
-        "zh": "包裝紙卡",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "UV Printing",
-        "zh": "UV 印刷與特殊加工",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Other Printing",
-        "zh": "其他印刷",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Industry",
-        "zh": "產業",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Food & Beverage",
-        "zh": "食品與飲料",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Electronics",
-        "zh": "電子",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Beauty & Skincare",
-        "zh": "美妝與保養",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Medical & Healthcare",
-        "zh": "醫療與保健",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Luxury & Gift Packaging",
-        "zh": "精品與禮盒包裝",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Hardware & Hand Tools",
-        "zh": "五金與手工具",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Automotive",
-        "zh": "汽車",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Publishing & Stationery",
-        "zh": "出版與文具",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Home & Lifestyle",
-        "zh": "居家與生活",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Industrial & Consumer Goods",
-        "zh": "工業與消費性產品",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Textiles",
-        "zh": "紡織業",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
         "en": "Quantity *",
         "zh": "數量 *",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Size (L×W×H mm)",
-        "zh": "尺寸（長×寬×高 mm）",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Material preference",
-        "zh": "材料偏好",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "No preference — advise me",
-        "zh": "沒有偏好 —— 請給建議",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "FSC™-certified board",
-        "zh": "FSC™ 認證紙板",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Recycled board",
-        "zh": "再生紙板",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Kraft",
-        "zh": "牛皮紙",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Specialty / metallized",
-        "zh": "特殊／金屬鍍膜",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Target date",
-        "zh": "希望完成日期",
-        "kind": "text",
-        "section": "Get a Quote",
-        "count": 1
-      },
-      {
-        "en": "Include a per-order carbon estimate",
-        "zh": "附上這筆訂單的碳排估算",
         "kind": "text",
         "section": "Get a Quote",
         "count": 1

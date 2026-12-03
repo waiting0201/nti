@@ -3,6 +3,7 @@ import { T } from '@/lib/t'
 import { getPage } from '@/lib/api'
 import { A } from '@/components/A'
 import { PageForm } from '@/components/behaviors/PageForm'
+import { getSettingMap } from '@/lib/site-settings'
 import { pageMetadata, withLocale, type Locale } from '@/lib/i18n'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -19,6 +20,7 @@ export default async function Page({ params }: Props) {
   const { locale } = await params
   // 後台「頁面文字」的覆寫（單元 15）；沒接 API 或沒改過就是 undefined，照 mockup 原文
   const page = await getPage(locale, "get-a-quote")
+  const email = (await getSettingMap(locale))?.['company.email'] ?? 'service@nti-printing.com'
   const l = withLocale(locale)
   return (
     <T locale={locale} overrides={page?.texts}>
@@ -30,8 +32,10 @@ export default async function Page({ params }: Props) {
           <div className="fsteps reveal">
             <div className="fstep"><b>1</b>Send the brief &mdash; dieline optional</div>
             <div className="fstep"><b>2</b>We propose structure, material &amp; process</div>
-            <div className="fstep"><b>3</b>Quote with carbon estimate included</div>
+            <div className="fstep"><b>3</b>A formal quote within one business day</div>
           </div>
+          {/* 業務聯絡信箱（客戶 2026-12）：讀網站設定的 company.email，沒接 API 時用 mockup 的值 */}
+          <p className="fsales reveal">Sales contact<br /><a href={`mailto:${email}`}>{email}</a></p>
         </div>
         <div>
           <div className="form-success" id="pgOk" hidden>
@@ -53,14 +57,8 @@ export default async function Page({ params }: Props) {
             <div>
               <div className="flegend">2 &middot; Project</div>
               <div className="f2col">
-                <label className="field">Product type *<select required name="solution"><option value="">Select&hellip;</option><option value="boxes">Color Box Packaging</option><option value="cardboard">Packaging Paperboard</option><option value="uv">UV Printing</option><option value="other">Other Printing</option></select></label>{' '}
-                <label className="field">Industry<select name="industry"><option value="">Select&hellip;</option><option value="food-beverage">Food &amp; Beverage</option><option value="electronics">Electronics</option><option value="beauty">Beauty &amp; Skincare</option><option value="medical">Medical &amp; Healthcare</option><option value="luxury-gift">Luxury &amp; Gift Packaging</option><option value="hardware">Hardware &amp; Hand Tools</option><option value="automotive">Automotive</option><option value="publishing">Publishing &amp; Stationery</option><option value="home-lifestyle">Home &amp; Lifestyle</option><option value="industrial">Industrial &amp; Consumer Goods</option><option value="textiles">Textiles</option></select></label>{' '}
-                <label className="field">Quantity *<input required name="quantity" type="text" placeholder="e.g. 10,000" /></label>{' '}
-                <label className="field">Size (L&times;W&times;H mm)<input name="sizeText" type="text" placeholder="e.g. 220 &times; 160 &times; 60" /></label>{' '}
-                <label className="field">Material preference<select name="material"><option value="">No preference &mdash; advise me</option><option value="fsc">FSC&trade;-certified board</option><option value="recycled">Recycled board</option><option value="kraft">Kraft</option><option value="specialty">Specialty / metallized</option></select></label>{' '}
-                <label className="field">Target date<input name="targetDate" type="date" /></label>
+                <label className="field">Quantity *<input required name="quantity" type="text" placeholder="e.g. 10,000" /></label>
               </div>
-              <label className="fcheck" style={{ marginTop: "18px", fontSize: ".88rem", color: "var(--grey)", fontWeight: "700" }}><input name="needsSustainableAdvice" type="checkbox" /><span>Include a per-order carbon estimate</span></label>
             </div>
             <div>
               <div className="flegend">3 &middot; Details</div>

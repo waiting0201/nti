@@ -170,9 +170,11 @@ public sealed class FormMailService(
             ("產業別",         Esc(v.Name(v.IndustryName, Langs.Zh))),
             ("數量",           Esc(q.Quantity)),
             ("尺寸（長×寬×高 mm）", Esc(q.SizeText)),
-            ("材質偏好",       Esc(v.Name(v.MaterialName, Langs.Zh)) ?? "未指定（請我們建議）"),
+            // 客戶 2026-12 表單拿掉產品類型／產業／尺寸／材質／交期／碳排勾選；新單這幾列是空的，Table 會跳過。
+            // 不寫預設值，免得每封都出現「未指定」「否」；舊單重寄時仍照原值顯示。
+            ("材質偏好",       Esc(v.Name(v.MaterialName, Langs.Zh))),
             ("希望交期",       Esc(q.TargetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
-            ("需要每單碳排估算", q.NeedsSustainableAdvice ? "是" : "否"),
+            ("需要每單碳排估算", q.NeedsSustainableAdvice ? "是" : null),
             ("需求說明",       Multiline(q.Requirement)),
             ("附件",           AttachmentList(v.Attachments, "附件請至後台報價單下載（限超級管理員）。")),
             ("填表語系",       q.SourceLang == Langs.En ? "英文版網站" : "中文版網站"),
@@ -202,7 +204,7 @@ public sealed class FormMailService(
             (en ? "Industry"         : "產業別",     Esc(v.Name(v.IndustryName, lang))),
             (en ? "Quantity"         : "數量",       Esc(q.Quantity)),
             (en ? "Size (L×W×H mm)"  : "尺寸（長×寬×高 mm）", Esc(q.SizeText)),
-            (en ? "Material"         : "材質偏好",   Esc(v.Name(v.MaterialName, lang)) ?? (en ? "No preference — advise me" : "未指定（請我們建議）")),
+            (en ? "Material"         : "材質偏好",   Esc(v.Name(v.MaterialName, lang))),
             (en ? "Target date"      : "希望交期",   Esc(q.TargetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
             (en ? "Carbon estimate"  : "每單碳排估算", q.NeedsSustainableAdvice ? (en ? "Requested" : "需要") : null),
             (en ? "Requirements"     : "需求說明",   Multiline(q.Requirement)),
