@@ -2145,6 +2145,34 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
+        "en": "ZÜND G3 high-speed counter-die cutter",
+        "zh": "ZÜND G3 高速底模機",
+        "kind": "text",
+        "section": "Post-Press Processing",
+        "count": 1
+      },
+      {
+        "en": "Runs at up to 60 m per minute with 1.5 G acceleration and ±0.02 accuracy (unit to be confirmed). Its output can supply two to four die-cutting machines at once, helping customers keep lead times steady.",
+        "zh": "最快每分鐘 60 米的速度與 1.5G 的加速度，精度為 ±0.02（單位待確認），產能可支援 2 至 4 台軋盒機同時生產，協助客戶穩定交期。",
+        "kind": "text",
+        "section": "Post-Press Processing",
+        "count": 1
+      },
+      {
+        "en": "Other post-press equipment",
+        "zh": "其他後端加工設備",
+        "kind": "text",
+        "section": "Post-Press Processing",
+        "count": 1
+      },
+      {
+        "en": "Automatic labeling machine, automatic carton sealer, two DATIEN cutters, and an automatic bagging and shrink-wrap machine.",
+        "zh": "包含自動貼標機、自動封箱機、2 部 DATIEN 裁刀，以及自動套袋收縮膜機。",
+        "kind": "text",
+        "section": "Post-Press Processing",
+        "count": 1
+      },
+      {
         "en": "Equipment",
         "zh": "設備",
         "kind": "text",
