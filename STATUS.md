@@ -218,7 +218,7 @@ mockup 內容（現況部署），設了就改吃 CMS。
 步驟下方加業務聯絡信箱（讀網站設定 `company.email`）；通知信不再對新單印「材質：未指定」「碳排：否」。
 
 - `verify:markup` 43 頁一致；`/careers` 桌機／平板／手機與 `/get-a-quote` 實測版面正常
-- ⬜ `db/content/420_careers_relayout.sql`：正式庫待執行——刪掉改版後對不到的舊覆寫（客戶貼在導言與舊 6 條清單上的中文，已搬進 `zh.ts`）
+- `db/content/420_careers_relayout.sql`：✅ 正式庫已執行（2026-12-03，Tim）——刪掉改版後對不到的舊覆寫（客戶貼在導言與舊 6 條清單上的中文，已搬進 `zh.ts`）
 - ⬜ 報價表單送出未在本機接 API 實測
 
 ### ✅ 產業別追加「紡織業 Textiles」（2026-12-02）
