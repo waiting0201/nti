@@ -65,8 +65,8 @@ export function NewsList({ items, locale }: { items: NewsCard[]; locale: Locale 
               <span className="cat">{feature.categoryName}</span>
               <span className="date">{dot(feature.publishDate)}</span>
             </span>
+            {/* 列表卡片只留標題與圖片（2026-12-09 Figma #34），摘要在內頁 */}
             <h2>{feature.title}</h2>
-            {feature.summary && <p>{feature.summary}</p>}
             <span className="rm">
               Read more <Arrow />
             </span>
@@ -274,10 +274,11 @@ export function FaqList({ items, children, locale }: { items: Faq[]; children?: 
 
 // ── 07 trend ──────────────────────────────────────────────────────────────
 /**
- * 產業趨勢清單：純文字卡（標題＋摘要＋Read more），點進 `/printing-trends/{slug}`。
- * 放在頁面導言那個區塊的 .wrap 裡（不自帶 section，與 /news 同一種結構）。
- * 趨勢沒有封面圖，沿用最新消息的 `.news-grid`／`.ncard`、不放 `.nc-img`；
- * 摘要段落的樣式是 `.ncard.nc-text`（site.css）。
+ * 產業趨勢清單：封面＋標題＋Read more，點進 `/printing-trends/{slug}`（2026-12-09 Figma #34：
+ * 卡片只留標題與圖片，摘要改在詳細頁當導言）。
+ * 放在頁面導言那個區塊的 .wrap 裡（不自帶 section，與 /news 同一種結構），沿用 `.news-grid`／`.ncard`。
+ * 封面是 1200×630（與社群分享圖同規格），`.nc-trend` 把圖框改成 1.91:1，不裁字；
+ * 沒有封面（API 已拿社群分享圖補位，兩者都沒有）時退回純文字卡 `.nc-text`。
  * 底下接 mockup 原本放在最後一段的報價 CTA，字串與 mockup 相同（<T> 會翻）。
  */
 export function TrendList({ items, locale }: { items: Trend[]; locale: Locale }) {
@@ -286,10 +287,19 @@ export function TrendList({ items, locale }: { items: Trend[]; locale: Locale })
     <T locale={locale}>
         <div className="news-grid">
           {items.map((t, i) => (
-            <A key={t.id} href={l(`/printing-trends/${t.slug}`)} className="ncard nc-text reveal" data-d={String((i % 3) + 1)}>
+            <A
+              key={t.id}
+              href={l(`/printing-trends/${t.slug}`)}
+              className={`ncard ${t.coverImagePath ? 'nc-trend' : 'nc-text'} reveal`}
+              data-d={String((i % 3) + 1)}
+            >
+              {t.coverImagePath && (
+                <div className="nc-img">
+                  <img src={cmsMedia(t.coverImagePath)} alt="" loading="lazy" />
+                </div>
+              )}
               <div className="nc-body">
                 <h3>{t.title}</h3>
-                {t.summary && <p>{t.summary}</p>}
                 <span className="rm">
                   Read more <Arrow />
                 </span>
@@ -374,19 +384,21 @@ export function CertificationWall({ items, locale }: { items: Certification[]; l
 export type CertSectionGroup = {
   code: string
   title: string
-  list: { id: number; title: string; description: string | null }[]
+  list: CertListEntry[]
   logos: Certification[]
 }
 
+type CertListEntry = { id: number; title: string; description: string | null; year?: number | null; linkUrl?: string | null }
+
 export function mergeCertSections(
-  list: { categoryId: number; sectionCode: string; sectionTitle: string; id: number; title: string; description: string | null }[],
+  list: (CertListEntry & { categoryId: number; sectionCode: string; sectionTitle: string })[],
   certs: Certification[],
 ): CertSectionGroup[] {
   const groups: CertSectionGroup[] = []
   for (const it of list) {
     let g = groups.find((x) => x.code === it.sectionCode)
     if (!g) groups.push((g = { code: it.sectionCode, title: it.sectionTitle, list: [], logos: [] }))
-    g.list.push({ id: it.id, title: it.title, description: it.description })
+    g.list.push({ id: it.id, title: it.title, description: it.description, year: it.year, linkUrl: it.linkUrl })
   }
   // 兩邊都已依分類排序排好：只有 logo 的分類插在前一個 logo 分類之後，維持分類順序
   let prev = -1
@@ -408,11 +420,59 @@ export function CertSection({ group, locale }: { group: CertSectionGroup; locale
   return (
     <section className="section tight"><div className="wrap reveal">
       <div className="dtitle">{group.title}</div>
-      {group.list.length > 0 && <DetailList items={group.list} />}
+      {group.list.length > 0 &&
+        (group.list.some((it) => it.year) ? (
+          <YearAccordion items={group.list} locale={locale} />
+        ) : (
+          <DetailList items={group.list} />
+        ))}
       {group.logos.length > 0 && (
         <div className="cert-group mt-m"><CertificationGrid items={group.logos} locale={locale} className="certgrid start" /></div>
       )}
     </div></section>
+  )
+}
+
+/**
+ * 大事紀／獲獎記錄的年份手風琴（2026-12-09 Figma #22–23，參考兆豐銀行）：依年份分組、新的在上，
+ * 預設只展開最新一年；只分年、不分月。後台 08b 有填年份的區塊才用這個版型（目前是獲獎記錄）。
+ * 沒填年份的項目收在最後一組「其他」。用原生 <details>，不靠 JS、SSR 就展得開。
+ */
+function YearAccordion({ items, locale }: { items: CertListEntry[]; locale: Locale }) {
+  const l = withLocale(locale)
+  const years = [...new Set(items.map((it) => it.year ?? null))].sort((a, b) =>
+    a === null ? 1 : b === null ? -1 : b - a,
+  )
+  const href = (u: string) => (/^https?:\/\//.test(u) ? u : l(u))
+  return (
+    <div className="faq-list wide years mt-s">
+      {years.map((y, i) => (
+        <details key={y ?? 'other'} className="faq" open={i === 0}>
+          <summary>
+            <span>{y ?? (locale === 'zh' ? '其他' : 'Other')}</span>
+          </summary>
+          <div className="flist">
+            {items
+              .filter((it) => (it.year ?? null) === y)
+              .map((it) => (
+                <p key={it.id} className="fi">
+                  {it.linkUrl ? (
+                    <A
+                      href={href(it.linkUrl)}
+                      {...(/^https?:\/\//.test(it.linkUrl) ? { target: '_blank', rel: 'noopener' } : {})}
+                    >
+                      <b>{it.title}</b>
+                    </A>
+                  ) : (
+                    <b>{it.title}</b>
+                  )}
+                  {it.description}
+                </p>
+              ))}
+          </div>
+        </details>
+      ))}
+    </div>
   )
 }
 
@@ -514,6 +574,16 @@ export function HeroSlides({ items, locale }: { items: Banner[]; locale: Locale 
                 <img data-src={cmsMedia(b.imagePath)} alt={b.imageAlt} />
               )}
             </picture>
+          )}
+          {/*
+            圖文分層（2026-12-09 Figma #2）：標題／說明是網頁文字，疊在圖的左下角，
+            RWD 時字級跟著縮、改字不必重做圖。後台沒填就不疊（圖上本來就有字的舊圖照舊）。
+          */}
+          {b.title && (
+            <span className="slide-cap">
+              <span className="slide-cap-t">{b.title}</span>
+              {b.caption && <span className="slide-cap-s">{b.caption}</span>}
+            </span>
           )}
         </A>
       ))}

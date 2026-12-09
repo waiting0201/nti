@@ -55,6 +55,8 @@ public sealed class CertificationListItem : IAuditable
     public int    CategoryId  { get; set; }             // 區塊：Category（Certification），必填
     public int    SortOrder   { get; set; }
     public bool   IsPublished { get; set; } = true;
+    // 2026-12-09 Figma #22–23：獲獎記錄改依年份手風琴（預設展開最新一年），每則可連到文章（連結在 i18n）
+    public short? Year        { get; set; }
 
     public DateTime  CreatedAt { get; set; }
     public int?      CreatedBy { get; set; }
@@ -69,6 +71,7 @@ public sealed class CertificationListItemI18n : II18n
     public string  Lang                    { get; set; } = null!;
     public string  Title                   { get; set; } = null!;
     public string? Description             { get; set; }
+    public string? LinkUrl                 { get; set; }   // 中英文的消息 slug 不同，連結跟著語系
 }
 
 /// <summary>

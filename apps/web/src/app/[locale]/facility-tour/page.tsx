@@ -90,11 +90,6 @@ export default async function Page({ params }: Props) {
       <PageMidBanner src={midBannerSrc(page, 1, "/assets/fac-tour1.webp")} alt="NTI factory floor — press hall lighting and overhead services" loading="lazy" />
       <PageMidBanner src={midBannerSrc(page, 2, "/assets/fac-tour2.webp")} alt="NTI production aisle — palletised stock between press and finishing" loading="lazy" />
       <section className="section tight"><div className="wrap reveal">
-        <div className="dtitle">Booking a visit</div>
-        <p className="prose wide">Factory visits run by appointment, Monday to Friday, 08:30&ndash;17:30 (GMT+8) at the Tainan plant. Tell us what you produce and we will shape the route around it.</p>
-        <p className="mt-m"><A href={l("/contact")} className="btn btn-out">Arrange a visit</A></p>
-      </div></section>
-      <section className="section tight"><div className="wrap reveal">
         <p className="prose">Want this applied to your packaging? Send us the brief and we will come back with a spec and a quote.</p>
         <p className="mt-m"><A href={l("/get-a-quote")} className="btn btn-solid">Get a Quote</A></p>
         <p className="mt-m reveal"><A href={l("/facility-pre-press")} className="blink">Next: Prepress Equipment</A></p>

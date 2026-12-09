@@ -101,12 +101,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               </>
             )}
           </div>
-          <div className="fcol">
-            <span className="ftitle">Supplier Area</span>{' '}
-            <A href={l('/supplier-area')}>Supplier Announcement</A>{' '}
-            <A href={l('/supplier-area')}>Specifications &amp; Requirements</A>{' '}
-            <A href={l('/supplier-area')}>Download Area</A>
-          </div>
+          {/* 供應商專區（/supplier-area）2026-12-09 起暫時下架，見 lib/hidden-routes.ts */}
           <div className="fcol">
             <span className="ftitle">Get in Touch</span>{' '}
             <a href={telHref(phone)}>{phone}</a>{' '}

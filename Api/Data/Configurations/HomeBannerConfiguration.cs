@@ -36,5 +36,7 @@ public sealed class HomeBannerI18nConfiguration : IEntityTypeConfiguration<HomeB
     {
         b.I18nOf<HomeBannerI18n, HomeBanner>(nameof(HomeBannerI18n.HomeBannerId));
         b.Property(x => x.ImageAlt).HasMaxLength(200);
+        b.Property(x => x.Title).HasMaxLength(60);
+        b.Property(x => x.Caption).HasMaxLength(120);
     }
 }

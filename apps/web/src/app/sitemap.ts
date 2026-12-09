@@ -4,6 +4,7 @@ import { PAGE_KEY_BY_PATH } from '@/lib/pages'
 import { localeUrl as url, locales, type Locale } from '@/lib/i18n'
 import { ROUTES } from '@/lib/routes'
 import { ZH_ONLY_ROUTES } from '@/lib/careers'
+import { HIDDEN_ROUTES } from '@/lib/hidden-routes'
 
 /**
  * sitemap.xml
@@ -40,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const path of ROUTES) {
     if (noindex.has(PAGE_KEY_BY_PATH[path])) continue
+    if (HIDDEN_ROUTES.includes(path)) continue // 暫時下架的頁（lib/hidden-routes.ts）
     // 接了 CMS 時，mockup 的 12 篇示範消息會 301 到 `/news/{slug}`（見 middleware）——轉址的來源不該列在 sitemap
     if (hasApi && path.startsWith('/news-')) continue
     if (ZH_ONLY_ROUTES.includes(path)) {

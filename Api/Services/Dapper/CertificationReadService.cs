@@ -45,7 +45,7 @@ public sealed class CertificationReadService(IDbConnection db) : ICertificationR
     public async Task<IEnumerable<CertificationListItemDto>> GetListItemsAsync(string lang) =>
         await db.QueryAsync<CertificationListItemDto>($"""
             SELECT t.Id, t.CategoryId, c.Code AS SectionCode, ci.Name AS SectionTitle,
-                   t.SortOrder, i.Title, i.Description
+                   t.SortOrder, i.Title, i.Description, t.Year, i.LinkUrl
             FROM CertificationListItem t
             INNER JOIN CertificationListItemI18n i ON i.CertificationListItemId = t.Id AND i.Lang = @Lang
             -- 區塊停用／刪除＝整塊不顯示（與其他單元的「分類停用＝前台隱藏」一致）

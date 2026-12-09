@@ -54,7 +54,7 @@ export const BREADCRUMBS: Record<string, Crumb[]> = {
     {"en":"Home","zh":"首頁","path":"/"},
     {"en":"About Us","zh":"關於我們","path":"/differences"},
     {"en":"Facilities & Equipment","zh":"設備與廠房","path":"/facility"},
-    {"en":"Environmentally Friendly Printing","zh":"環保印刷"},
+    {"en":"Environmentally Friendly Printing","zh":"環保印刷流程"},
   ],
   "/facility-post-press": [
     {"en":"Home","zh":"首頁","path":"/"},
@@ -66,7 +66,7 @@ export const BREADCRUMBS: Record<string, Crumb[]> = {
     {"en":"Home","zh":"首頁","path":"/"},
     {"en":"About Us","zh":"關於我們","path":"/differences"},
     {"en":"Facilities & Equipment","zh":"設備與廠房","path":"/facility"},
-    {"en":"Prepress Equipment","zh":"製版設備"},
+    {"en":"Prepress Equipment","zh":"印前設備"},
   ],
   "/facility-quality": [
     {"en":"Home","zh":"首頁","path":"/"},

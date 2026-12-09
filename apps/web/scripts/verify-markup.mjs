@@ -166,7 +166,8 @@ function applyAccepted(seq, file, part) {
  * 而 `/en/careers` 是刻意的 404，比對它沒有意義；改成確認它真的是 404。
  * 跑 /zh 時照常比對。
  */
-const RETIRED = new Set(locale === 'en' ? ['careers'] : [])
+// 暫時下架的頁（src/lib/hidden-routes.ts，目前是供應商專區）：所有語系都是刻意的 404
+const RETIRED = new Set([...(locale === 'en' ? ['careers'] : []), 'supplier-area'])
 
 const files = readdirSync(mockupDir).filter((f) => f.endsWith('.html')).sort()
 let failed = 0

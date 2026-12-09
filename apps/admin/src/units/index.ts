@@ -44,9 +44,11 @@ export const UNITS: Unit[] = [
   content.client,
   content.facility,
   content.job,
-  rest.supplierNotice,
-  rest.supplierSpec,
-  rest.supplierDownload,
+  // 12–14 供應商專區：2026-12-09 起前台暫時下架（Figma #40，apps/web/src/lib/hidden-routes.ts），
+  // 選單一併拿掉；資料、權限種子與單元宣告（rest.ts）都保留，重新開放時把這三行加回來即可。
+  // rest.supplierNotice,
+  // rest.supplierSpec,
+  // rest.supplierDownload,
   rest.page,
   rest.redirect,
   rest.quote,

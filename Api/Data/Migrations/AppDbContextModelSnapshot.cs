@@ -1360,12 +1360,18 @@ namespace Nti.Api.Data.Migrations
                     b.Property<int?>("UpdatedBy")
                         .HasColumnType("int");
 
+                    b.Property<short?>("Year")
+                        .HasColumnType("smallint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IsDeleted", "IsPublished", "CategoryId", "SortOrder")
                         .HasDatabaseName("IX_CertificationListItem_Category");
 
-                    b.ToTable("CertificationListItem", (string)null);
+                    b.ToTable("CertificationListItem", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CertificationListItem_Year", "[Year] IS NULL OR [Year] BETWEEN 1960 AND 2100");
+                        });
                 });
 
             modelBuilder.Entity("Nti.Api.Models.Entities.CertificationListItemI18n", b =>
@@ -1381,6 +1387,10 @@ namespace Nti.Api.Data.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -1860,10 +1870,18 @@ namespace Nti.Api.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(5)");
 
+                    b.Property<string>("Caption")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<string>("ImageAlt")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.HasKey("HomeBannerId", "Lang")
                         .HasName("PK_HomeBannerI18n");
@@ -1881,6 +1899,10 @@ namespace Nti.Api.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CoverImagePath")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()

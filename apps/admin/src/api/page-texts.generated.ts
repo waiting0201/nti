@@ -146,8 +146,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "More details »",
-        "zh": "更多細節 »",
+        "en": "More details ›",
+        "zh": "更多細節 ›",
         "kind": "text",
         "section": "Printing Solutions",
         "count": 4
@@ -379,8 +379,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "More details ›",
-        "zh": "更多細節 ›",
+        "en": "More details",
+        "zh": "更多細節",
         "kind": "text",
         "section": "Beyond Ink. A mindset of sustainability.",
         "count": 3
@@ -543,8 +543,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Take a factory tour",
-        "zh": "來一趟工廠導覽",
+        "en": "Explore the factory",
+        "zh": "了解工廠",
         "kind": "text",
         "section": "People are part of our sustainability journey",
         "count": 1
@@ -1219,14 +1219,14 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "Facilities & Equipment",
         "count": 2
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "Facilities & Equipment",
         "count": 2
@@ -1304,8 +1304,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "More details ›",
-        "zh": "更多細節 ›",
+        "en": "More details",
+        "zh": "更多細節",
         "kind": "text",
         "section": "Facilities & Equipment",
         "count": 5
@@ -1511,13 +1511,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Book a guided tour and experience how we bring ‘The Courage to Print Green’ to life.",
-        "zh": "預約導覽，親身體驗我們如何實踐「勇於印綠」。",
-        "kind": "text",
-        "section": "Factory Tour",
-        "count": 1
-      },
-      {
         "en": "Inside the NTI factory floor — palletised packaging stock and clean production aisles",
         "zh": "NTI 廠內實景 —— 棧板化的包裝庫存與整潔的生產動線",
         "kind": "alt",
@@ -1559,7 +1552,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "頁首",
         "count": 3,
@@ -1574,7 +1567,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "Prepress Equipment",
         "count": 1
@@ -1707,7 +1700,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Next: Environmentally Friendly Printing",
-        "zh": "下一頁：環保印刷",
+        "zh": "下一頁：環保印刷流程",
         "kind": "text",
         "section": "Equipment",
         "count": 1
@@ -1747,7 +1740,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "頁首",
         "count": 3,
@@ -1762,7 +1755,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "Environmentally Friendly Printing",
         "count": 1
@@ -1992,14 +1985,14 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "Post-Press Processing",
         "count": 1
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "Post-Press Processing",
         "count": 1
@@ -2250,14 +2243,14 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "Quality Inspection",
         "count": 1
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "Quality Inspection",
         "count": 1
@@ -2473,14 +2466,14 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Prepress Equipment",
-        "zh": "製版設備",
+        "zh": "印前設備",
         "kind": "text",
         "section": "Factory Tour",
         "count": 1
       },
       {
         "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷",
+        "zh": "環保印刷流程",
         "kind": "text",
         "section": "Factory Tour",
         "count": 1
@@ -2619,45 +2612,24 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Booking a visit",
-        "zh": "預約參觀",
-        "kind": "text",
-        "section": "Booking a visit",
-        "count": 1
-      },
-      {
-        "en": "Factory visits run by appointment, Monday to Friday, 08:30–17:30 (GMT+8) at the Tainan plant. Tell us what you produce and we will shape the route around it.",
-        "zh": "工廠導覽採預約制，週一至週五 08:30–17:30（GMT+8）於台南廠進行。告訴我們您生產的產品，我們會依此安排參觀路線。",
-        "kind": "text",
-        "section": "Booking a visit",
-        "count": 1
-      },
-      {
-        "en": "Arrange a visit",
-        "zh": "安排參觀",
-        "kind": "text",
-        "section": "Booking a visit",
-        "count": 1
-      },
-      {
         "en": "Want this applied to your packaging? Send us the brief and we will come back with a spec and a quote.",
         "zh": "想把這套做法用在您的包裝上？把需求寄給我們，我們會回覆規格與報價。",
         "kind": "text",
-        "section": "Booking a visit",
+        "section": "On the floor",
         "count": 1
       },
       {
         "en": "Get a Quote",
         "zh": "索取報價",
         "kind": "text",
-        "section": "Booking a visit",
+        "section": "On the floor",
         "count": 1
       },
       {
         "en": "Next: Prepress Equipment",
-        "zh": "下一頁：製版設備",
+        "zh": "下一頁：印前設備",
         "kind": "text",
-        "section": "Booking a visit",
+        "section": "On the floor",
         "count": 1
       }
     ]
@@ -2769,51 +2741,51 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "en": "Products",
         "zh": "產品",
         "kind": "text",
-        "tag": "h4",
-        "section": "Custom Packaging & Printing Solutions",
+        "tag": "h2",
+        "section": "Products",
         "count": 1
       },
       {
         "en": "Color Box Packaging",
         "zh": "彩盒包裝",
         "kind": "text",
-        "section": "Custom Packaging & Printing Solutions",
+        "section": "Products",
         "count": 1
       },
       {
         "en": "Packaging Paperboard",
         "zh": "包裝紙卡",
         "kind": "text",
-        "section": "Custom Packaging & Printing Solutions",
+        "section": "Products",
         "count": 1
       },
       {
         "en": "UV Printing",
         "zh": "UV 印刷與特殊加工",
         "kind": "text",
-        "section": "Custom Packaging & Printing Solutions",
+        "section": "Products",
         "count": 1
       },
       {
         "en": "Other Printing",
         "zh": "其他印刷",
         "kind": "text",
-        "section": "Custom Packaging & Printing Solutions",
+        "section": "Products",
         "count": 1
       },
       {
         "en": "Applications",
         "zh": "應用領域",
         "kind": "text",
-        "tag": "h4",
-        "section": "Custom Packaging & Printing Solutions",
+        "tag": "h2",
+        "section": "Applications",
         "count": 1
       },
       {
         "en": "Food | Electronics | Beauty | Medical | Luxury | Consumer Goods",
         "zh": "食品 | 電子 | 美妝 | 醫療 | 精品 | 消費性產品",
         "kind": "text",
-        "section": "Custom Packaging & Printing Solutions",
+        "section": "Applications",
         "count": 1
       },
       {
@@ -3140,8 +3112,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "More details ›",
-        "zh": "更多細節 ›",
+        "en": "More details",
+        "zh": "更多細節",
         "kind": "text",
         "section": "Eco-Friendly Printing in Taiwan",
         "count": 4

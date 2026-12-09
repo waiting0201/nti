@@ -36,6 +36,7 @@ public sealed class IndustryTrendConfiguration : IEntityTypeConfiguration<Indust
     {
         b.ToTable("IndustryTrend");
         b.Property(x => x.SortOrder).HasDefaultValue(0);
+        b.Property(x => x.CoverImagePath).HasMaxLength(260);
         b.Property(x => x.OgImagePath).HasMaxLength(260);
         b.Publishable().Audit();
     }
@@ -101,7 +102,8 @@ public sealed class CertificationListItemConfiguration : IEntityTypeConfiguratio
 {
     public void Configure(EntityTypeBuilder<CertificationListItem> b)
     {
-        b.ToTable("CertificationListItem");
+        b.ToTable("CertificationListItem", t =>
+            t.HasCheckConstraint("CK_CertificationListItem_Year", "[Year] IS NULL OR [Year] BETWEEN 1960 AND 2100"));
         b.Property(x => x.SortOrder).HasDefaultValue(0);
         b.Property(x => x.IsPublished).HasDefaultValue(true);
         b.Audit();
@@ -121,6 +123,7 @@ public sealed class CertificationListItemI18nConfiguration : IEntityTypeConfigur
         b.I18nOf<CertificationListItemI18n, CertificationListItem>(nameof(CertificationListItemI18n.CertificationListItemId));
         b.Property(x => x.Title).HasMaxLength(200);
         b.Property(x => x.Description).HasMaxLength(400);
+        b.Property(x => x.LinkUrl).HasMaxLength(300);
     }
 }
 

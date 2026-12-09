@@ -124,7 +124,7 @@ export default async function Page({ params }: Props) {
               <h3>{sol('boxes')?.name || "Color Box"}</h3>
               <div className="st"><span className="ch">&rsaquo;</span> Customize package</div>
               <p>{sol('boxes')?.summary || "Multiple box-types: besides folding box, we also provide customize box structure design."}</p>
-              <A href={l("/colorbox")} className="btn btn-out">More details &raquo;</A>
+              <A href={l("/colorbox")} className="btn btn-out">More details &rsaquo;</A>
             </article>
             )}
             {shown('cardboard') && (
@@ -133,7 +133,7 @@ export default async function Page({ params }: Props) {
               <h3>{sol('cardboard')?.name || "Paperboard"}</h3>
               <div className="st"><span className="ch">&rsaquo;</span> Various packaging paperboards</div>
               <p>{sol('cardboard')?.summary || "Hang tags, blister cards and backcards for retail walls."}</p>
-              <A href={l("/cardboard")} className="btn btn-out">More details &raquo;</A>
+              <A href={l("/cardboard")} className="btn btn-out">More details &rsaquo;</A>
             </article>
             )}
             {shown('uv') && (
@@ -142,7 +142,7 @@ export default async function Page({ params }: Props) {
               <h3>{sol('uv')?.name || "UV Printing"}</h3>
               <div className="st"><span className="ch">&rsaquo;</span> Special printing</div>
               <p>{sol('uv')?.summary || "Printing on special materials, special varnish, anti-counterfeiting and more."}</p>
-              <A href={l("/uv-printing")} className="btn btn-out">More details &raquo;</A>
+              <A href={l("/uv-printing")} className="btn btn-out">More details &rsaquo;</A>
             </article>
             )}
             {shown('other') && (
@@ -151,7 +151,7 @@ export default async function Page({ params }: Props) {
               <h3>{sol('other')?.name || "Other"}</h3>
               <div className="st"><span className="ch">&rsaquo;</span> Beyond the box</div>
               <p>{sol('other')?.summary || "Desk calendars, hand bags, red envelopes, mouse pads and manuals."}</p>
-              <A href={l("/other-printing")} className="btn btn-out">More details &raquo;</A>
+              <A href={l("/other-printing")} className="btn btn-out">More details &rsaquo;</A>
             </article>
             )}
           </div>

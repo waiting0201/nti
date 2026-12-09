@@ -57,7 +57,7 @@ export default async function Page({ params }: Props) {
                 <li>Daily and weekly dot calibration for color precision.</li>
                 <li>Eco-friendly production that minimizes heavy metals and wastewater.</li>
               </ul>
-              <p className="fe-more"><A href={l("/facility-pre-press")} className="blink">More details &rsaquo;</A></p>
+              <p className="fe-more"><A href={l("/facility-pre-press")} className="blink">More details</A></p>
             </div>
           </div>
           <div className="fe-card reveal" data-d="2" id="eco-printing">
@@ -74,7 +74,7 @@ export default async function Page({ params }: Props) {
                 <li>Heidelberg Image Control System</li>
                 <li>Heidelberg Axis Control Colour Management System</li>
               </ul>
-              <p className="fe-more"><A href={l("/facility-eco-printing")} className="blink">More details &rsaquo;</A></p>
+              <p className="fe-more"><A href={l("/facility-eco-printing")} className="blink">More details</A></p>
             </div>
           </div>
           <div className="fe-card reveal" data-d="3" id="post-press">
@@ -88,7 +88,7 @@ export default async function Page({ params }: Props) {
                 <li>BOPP film coating eliminates solvent use and meets EU and US eco standards.</li>
                 <li>High-speed shrink wrapping and labeling for efficient, secure finishing.</li>
               </ul>
-              <p className="fe-more"><A href={l("/facility-post-press")} className="blink">More details &rsaquo;</A></p>
+              <p className="fe-more"><A href={l("/facility-post-press")} className="blink">More details</A></p>
             </div>
           </div>
           <div className="fe-card reveal" data-d="4" id="quality">
@@ -106,7 +106,7 @@ export default async function Page({ params }: Props) {
                 <li>Gloss-Meter &mdash; tests whether the brightness of the paper surface meets requirements.</li>
                 <li>Blister Packing Machine &mdash; tests the strength of the gluing part of the vacuum blister.</li>
               </ul>
-              <p className="fe-more"><A href={l("/facility-quality")} className="blink">More details &rsaquo;</A></p>
+              <p className="fe-more"><A href={l("/facility-quality")} className="blink">More details</A></p>
             </div>
           </div>
         </div>
@@ -116,8 +116,7 @@ export default async function Page({ params }: Props) {
           <h3 className="fac-sub reveal mt-s">See Sustainability in Action</h3>
           <p className="prose reveal mt-s">NTI’s factory is built around environmental care and employee well-being. Our modern, fully air-conditioned office and production facility has been designed to provide a safe, clean and inspiring workplace for every member of our team.</p>
           <p className="prose reveal mt-s">Visitors can explore our clean water treatment system, energy-efficient production lines, and green facilities designed for both people and the planet.</p>
-          <p className="prose reveal mt-s">Book a guided tour and experience how we bring &lsquo;The Courage to Print Green&rsquo; to life.</p>
-          <p className="mt-m reveal"><A href={l("/facility-tour")} className="blink">More details &rsaquo;</A></p></div>
+          <p className="mt-m reveal"><A href={l("/facility-tour")} className="blink">More details</A></p></div>
         <PageMidBanner src={midBannerSrc(page, 1, "/assets/fac-tour-main.webp")} alt="Inside the NTI factory floor — palletised packaging stock and clean production aisles" as="div" className="fullbleed tour-photo reveal mt-m" />
       </section>
       <FacilityExplorer overrides={page?.texts} />

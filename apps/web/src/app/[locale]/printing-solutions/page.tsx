@@ -55,14 +55,14 @@ export default async function Page({ params }: Props) {
         {visible.length > 0 && (
         <div className="mt-l"><div className="explorer fac-explorer reveal">
           <div className="ex-left">
-            <h4 className="ga-h">Products</h4>
+            <h2 className="ga-h ps-h">Products</h2>
             <div className="ex-list fac-list tight">
               {visible.includes('boxes') && <><A href="#" className={tab('boxes')} data-set="boxes">Color Box Packaging</A>{' '}</>}
               {visible.includes('cardboard') && <><A href="#" className={tab('cardboard')} data-set="cardboard">Packaging Paperboard</A>{' '}</>}
               {visible.includes('uv') && <><A href="#" className={tab('uv')} data-set="uv">UV Printing</A>{' '}</>}
               {visible.includes('other') && <A href="#" className={tab('other')} data-set="other">Other Printing</A>}
             </div>
-            <h4 className="ga-h ps-applications">Applications</h4>
+            <h2 className="ga-h ps-h ps-applications">Applications</h2>
             <p className="ps-apps-text" id="psApps">Food | Electronics | Beauty | Medical | Luxury | Consumer Goods</p>
           </div>
           <div className="ps-mediawrap">

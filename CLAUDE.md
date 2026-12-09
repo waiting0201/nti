@@ -156,6 +156,7 @@ NTI/
   db/tools/sqlcmd.sh NTI < db/content/410_industry_textiles.sql     # 客戶 12-02 產業別追加「紡織業 Textiles」（依 Code 冪等，不走 EF 種子以免撞 Id）
   db/tools/sqlcmd.sh NTI < db/content/420_careers_relayout.sql      # 客戶 12 月人才招募改版：刪掉對不到的舊頁面文字覆寫（6 點導言、舊 Why NTI 6 條）
   db/tools/sqlcmd.sh NTI < db/content/430_quote_step3_rekey.sql     # 索取報價步驟 3 改原文後，後台的中英覆寫搬到新原文上（前台照後台顯示）
+  db/tools/sqlcmd.sh NTI < db/content/440_figma_dec09.sql           # Emily Figma 意見：獲獎標題的「2026｜」搬進年份欄、清掉拿掉的文案留下的覆寫（須先套 EF migration Dec09FigmaFixes）
   db/tools/sqlcmd.sh NTI < db/verify/verify-ef.sql             # 應輸出「全數 PASS」
   ```
 

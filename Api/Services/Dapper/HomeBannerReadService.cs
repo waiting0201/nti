@@ -15,7 +15,7 @@ public sealed class HomeBannerReadService(IDbConnection db) : IHomeBannerReadSer
 {
     private static readonly string Sql = $"""
         SELECT b.Id, b.ImagePath, b.ImagePathMobile, b.MediaType, b.VideoPath,
-               b.LinkUrl, b.OpenInNewTab, b.SortOrder, i.ImageAlt
+               b.LinkUrl, b.OpenInNewTab, b.SortOrder, i.ImageAlt, i.Title, i.Caption
         FROM HomeBanner b
         INNER JOIN HomeBannerI18n i ON i.HomeBannerId = b.Id AND i.Lang = @Lang
         WHERE {Common.Sql.PublicFilter("b")}

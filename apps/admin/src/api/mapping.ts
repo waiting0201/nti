@@ -67,7 +67,7 @@ export const UNIT_MAP: Record<string, UnitMap> = {
   },
 
   trend: {
-    entity: { ...SEO_ENTITY },
+    entity: { cover: 'coverImagePath', ...SEO_ENTITY },
     i18n: { body: 'bodyHtml', ...SEO_I18N },
   },
 

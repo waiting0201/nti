@@ -130,6 +130,10 @@ header+.fac-banner+.section{padding-top:clamp(24px,3vw,40px)}
    eyebrow (.72/800/green) → title (2.9/800/green) → deck (1.24/600/grey) → prose (1.1/500/grey-2) */
 .eyebrow{display:inline-flex;align-items:center;gap:.7em;font-size:.72rem;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--green)}
 .eyebrow::before{content:"";width:28px;height:1.5px;background:var(--leaf)}
+/* 大一號的 eyebrow：/differences 用它標出四個子頁的名稱（2026-12-09 Figma #17：標題名稱要突出，
+   不要淹沒在內文裡）。其他頁的 eyebrow 不變 */
+.eyebrow.lg{font-size:clamp(.95rem,1.25vw,1.12rem);letter-spacing:.14em}
+.eyebrow.lg::before{width:36px;height:2px}
 /* measure cap keeps the long new H1s to ~2 lines instead of the 24ch version's
    3–4 (24ch ≈ only 550–600px, so a 70-char title like "The NTI Difference — Where
    Sustainability Meets Uncompromising Quality" broke three times); 42ch is sized
@@ -146,6 +150,8 @@ header+.fac-banner+.section{padding-top:clamp(24px,3vw,40px)}
 .eyebrow+.sec-title{margin-top:18px}
 .sec-sub{font-weight:600;color:var(--grey);font-size:clamp(1.05rem,1.4vw,1.24rem);line-height:1.55;letter-spacing:-.005em;margin-top:16px;max-width:56ch;text-wrap:pretty}
 .sec-title+.sec-sub{margin-top:18px}
+/* 段落中的副標與下方 .prose.wide 同寬（2026-12-09 Figma #14：說明行寬要一致） */
+.sec-sub.wide{max-width:none}
 .lead,.prose{color:var(--grey-2);font-weight:500;font-size:clamp(1rem,1.25vw,1.1rem);line-height:1.85;max-width:none;text-wrap:pretty}
 /* 內文一律撐滿容器（客戶 2026-09-07 指定：「文章寬度要滿，不要只有一半」）。
    先前 .prose 62ch／.wide 70ch 是為了守住可讀行長，在 1200 的 .wrap 裡只用掉約
@@ -179,10 +185,9 @@ header+.fac-banner+.section{padding-top:clamp(24px,3vw,40px)}
 .rte figcaption{margin-top:8px;font-size:.85rem;color:#9aa39a}
 .rte.compact>*+*{margin-top:10px}
 
-/* bracketed green link  e.g. [Take a factory tour] */
+/* green text link  e.g. More details ›（2026-12-09 Figma #16：拿掉方括號，全站箭頭統一為 ›） */
 .blink{display:inline-flex;align-items:center;gap:.3em;color:var(--green);font-weight:800;font-size:.96rem;transition:gap .25s var(--ease),color .2s}
-.blink::before{content:"[";opacity:.55}
-.blink::after{content:"]";opacity:.55}
+.blink::after{content:"\203A";font-weight:800}
 .blink:hover{color:var(--green-d);gap:.5em}
 
 /* explorer: left tab list + right framed media */
@@ -326,6 +331,9 @@ header+.fac-banner+.section{padding-top:clamp(24px,3vw,40px)}
 /* printing solutions box explorer (per PSD) */
 .ex-left .fac-list{margin-top:14px}
 .ps-applications{margin-top:clamp(26px,3vw,38px)}
+/* 「產品」「應用領域」用大標（2026-12-09 Figma #25–26），層級與頁面的區段標題相同 */
+.ps-h{color:var(--green-title);font-weight:800;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.25;letter-spacing:-.015em;margin-bottom:14px}
+html[lang^="zh"] .ps-h{font-weight:700;letter-spacing:.02em}
 .ps-apps-text{color:var(--grey-2);font-weight:500;margin-top:10px}
 .ps-mediawrap{display:flex;flex-direction:column;gap:16px}
 .ps-frame{flex:1;background:#fff;box-shadow:none;border-radius:0;aspect-ratio:auto}
@@ -445,7 +453,7 @@ header+.fac-banner img{aspect-ratio:16/3;object-fit:cover;max-height:calc(100vh 
 /* ---------- footer ---------- */
 footer{background:var(--deep);color:#fff}
 footer a:hover{color:var(--leaf)}
-.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:56px;padding:72px 0 64px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:56px;padding:72px 0 64px}
 .fbrand{display:flex;flex-direction:column;gap:18px}
 .fbrand .logo-img{height:42px}
 .fbrand p{margin:0;font-size:13.5px;line-height:1.8;color:rgba(255,255,255,.62);max-width:34ch}
@@ -542,6 +550,13 @@ footer a:hover{color:var(--leaf)}
    已經略高於傳統可讀上限；不設限則會變成 148 字元。 */
 .faq>:not(summary){padding:2px var(--faq-pad) 24px;font-size:.92rem;line-height:1.85;color:var(--grey-2);max-width:88ch}
 .faq>:not(summary)>*+*{margin-top:1em}
+/* 大事紀／獲獎記錄的年份手風琴（認證頁，2026-12-09）：年份是 .faq 的標題，內容沿用 .flist；
+   有連結的項目標題可點，顏色與 .blink 一致 */
+.faq-list.years{margin-top:18px}
+.faq-list.years .flist{margin-top:0}
+.faq-list.years .faq>.flist>*+*{margin-top:0}
+.faq-list.years .fi a b{color:var(--green);transition:color .2s}
+.faq-list.years .fi a:hover b{color:var(--green-d)}
 .faq-cta{margin-top:40px;background:var(--card);border-radius:16px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .faq-cta h3{font-size:1.2rem;font-weight:800;color:var(--grey)}
 .faq-cta p{margin-top:6px;font-size:.88rem;color:var(--grey-2)}
@@ -694,6 +709,8 @@ a:hover .rm svg,.ncard:hover .rm svg{transform:translateX(3px)}
 .ncard.nc-text .nc-body{padding:28px 28px 30px;gap:12px}
 .ncard.nc-text h3{flex:0 0 auto;font-size:1.12rem}
 .ncard.nc-text p{flex:1;font-size:.9rem;line-height:1.75;color:var(--grey-2)}
+/* 產業趨勢有封面的卡（2026-12-09）：封面與社群分享圖同為 1200×630，圖框跟著改 1.91:1 才不會裁到圖上的字 */
+.ncard.nc-trend .nc-img{aspect-ratio:1200/630}
 
 /* ---------- reveal ---------- */
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
@@ -877,3 +894,4 @@ html[lang^="zh"] .shero h1{font-weight:500;letter-spacing:.02em;line-height:1.25
 html[lang^="zh"] .pr-body h3{font-weight:600;letter-spacing:.01em}
 html[lang^="zh"] .tour-more{font-weight:600}
 html[lang^="zh"] .eyebrow{font-weight:600;letter-spacing:.2em}
+html[lang^="zh"] .eyebrow.lg{font-weight:800;letter-spacing:.14em}

@@ -12,6 +12,8 @@ public sealed class HomeBannerDto
     public bool    OpenInNewTab    { get; set; }
     public int     SortOrder       { get; set; }
     public string  ImageAlt        { get; set; } = null!;
+    public string? Title           { get; set; }
+    public string? Caption         { get; set; }
 }
 
 /// <summary>方案卡（後台單元 02）。首頁 Printing Solutions 四張卡與 solutions 列表共用。</summary>
@@ -155,6 +157,7 @@ public sealed class IndustryTrendDto
     public string  Title     { get; set; } = null!;
     public string? Summary   { get; set; }
     public string  Slug      { get; set; } = null!;
+    public string? CoverImagePath { get; set; }   // 未填時回社群分享圖（COALESCE），兩者皆空為 NULL
 }
 
 /// <summary>產業趨勢詳細頁（<c>/{lang}/printing-trends/{slug}</c>）。</summary>
@@ -201,6 +204,8 @@ public sealed class CertificationListItemDto
     public int     SortOrder    { get; set; }
     public string  Title       { get; set; } = null!;
     public string? Description { get; set; }
+    public short?  Year        { get; set; }
+    public string? LinkUrl     { get; set; }
 }
 
 /// <summary>碳效率頁績效表的一列（單元 08 附屬清單）。</summary>

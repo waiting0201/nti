@@ -22,7 +22,8 @@ public sealed class TrendReadService(IDbConnection db) : ITrendReadService
     public static string DetailPath(string slug) => $"/printing-trends/{slug}";
 
     private static readonly string ListSql = $"""
-        SELECT t.Id, t.SortOrder, i.Title, i.Summary, i.Slug
+        SELECT t.Id, t.SortOrder, i.Title, i.Summary, i.Slug,
+               COALESCE(t.CoverImagePath, t.OgImagePath) AS CoverImagePath
         FROM IndustryTrend t
         INNER JOIN IndustryTrendI18n i ON i.IndustryTrendId = t.Id AND i.Lang = @Lang
         WHERE {Common.Sql.PublicFilter("t")}

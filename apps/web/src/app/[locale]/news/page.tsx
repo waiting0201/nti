@@ -41,7 +41,6 @@ export default async function Page({ params }: Props) {
           <div className="nf-body">
             <span className="news-meta"><span className="cat">Awards</span><span className="date">2026.06.30</span></span>
             <h2>NTI wins a 2026 Global Views ESG Award for low-carbon operations</h2>
-            <p>The 22nd Global Views ESG Corporate Sustainability Awards were held on 7 May at the Shangri-La Far Eastern Plaza Hotel, Taipei. NTI took the Outstanding Project award in the Low-Carbon Operations, SME category.</p>
             <span className="rm">Read more <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
           </div>
         </A>

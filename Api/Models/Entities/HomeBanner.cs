@@ -34,4 +34,7 @@ public sealed class HomeBannerI18n : II18n
     public int    HomeBannerId { get; set; }
     public string Lang         { get; set; } = null!;
     public string ImageAlt     { get; set; } = null!;   // MediaType='video' 時作為 <video> 的 aria-label
+    // 疊在圖上的網頁文字（2026-12-09 Figma #2：圖文分層，文字不做死在圖片上）。留空＝不疊字
+    public string? Title       { get; set; }
+    public string? Caption     { get; set; }
 }

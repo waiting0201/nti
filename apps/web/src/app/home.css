@@ -73,6 +73,10 @@ header.scrolled{box-shadow:0 6px 24px -16px rgba(0,0,0,.25)}
 .hero .slide{position:absolute;inset:0;opacity:0;transition:opacity .9s var(--ease);pointer-events:none}
 .hero .slide.on{opacity:1;pointer-events:auto}
 .hero .slide img{width:100%;height:100%;object-fit:cover;object-position:center}
+/* 後台 01 的疊字標題（Figma #2：圖文分層）：左下角網頁文字＋底部漸層，避開置中的輪播點 */
+.hero .slide-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:.35em;padding:clamp(18px,4vw,64px) clamp(20px,6.3vw,120px) clamp(40px,4.4vw,64px);background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));color:#fff;pointer-events:none}
+.hero .slide-cap-t{font-size:clamp(1.1rem,2.6vw,2.4rem);font-weight:800;letter-spacing:.04em;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .slide-cap-s{font-size:clamp(.78rem,1.2vw,1.05rem);font-weight:600;line-height:1.5;opacity:.92;max-width:48ch}
 .hero .sbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.75);color:var(--grey);display:grid;place-items:center;transition:background .2s,transform .2s}
 .hero .sbtn:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
 .hero .sbtn.prev{left:18px}.hero .sbtn.next{right:18px}
@@ -221,18 +225,18 @@ header.scrolled{box-shadow:0 6px 24px -16px rgba(0,0,0,.25)}
 .proof-logos{display:flex;flex-wrap:wrap;align-items:center;align-content:center;flex:1;gap:16px clamp(16px,2vw,26px);padding-top:clamp(18px,2.2vw,24px);border-top:1px solid var(--line)}
 /* source art is low-resolution (~150px badges lifted from the brand deck), so the
    display height is capped rather than fluid-scaled past its native size */
-.proof-logos img{height:clamp(34px,3.6vw,44px);width:auto}
+.proof-logos img{height:clamp(46px,4.9vw,60px);width:auto} /* 2026-12-09 Figma #8–11：標章整組放大 1.35 倍 */
 /* The five pre-existing marks carry baked-in whitespace inside a square canvas —
    FSC's artwork fills only 54% of its box, Green Printing 75%, ESG 82% — so at a
    shared height they read visibly smaller than the tightly-trimmed deck badges.
    These scale each one up to match the others' ink height, not their canvas height.
    The assets themselves are left alone: four other pages share them. */
-.proof-logos img.pad-lg{height:clamp(60px,6.4vw,78px)}
-.proof-logos img.pad-md{height:clamp(44px,4.6vw,57px)}
-.proof-logos img.pad-sm{height:clamp(40px,4.3vw,53px)}
+.proof-logos img.pad-lg{height:clamp(81px,8.6vw,105px)}
+.proof-logos img.pad-md{height:clamp(59px,6.2vw,77px)}
+.proof-logos img.pad-sm{height:clamp(54px,5.8vw,72px)}
 /* wordmark lockups are read by their width, so capping height would oversize them */
-.proof-logos img.wide{height:auto;width:clamp(88px,9.4vw,116px)}
-.proof-logos img.lockup{height:auto;width:clamp(68px,7.2vw,90px)}
+.proof-logos img.wide{height:auto;width:clamp(119px,12.7vw,157px)}
+.proof-logos img.lockup{height:auto;width:clamp(92px,9.7vw,122px)}
 
 /* ---------- gallery ---------- */
 .gallery{position:relative;line-height:0}
@@ -274,7 +278,7 @@ header.scrolled{box-shadow:0 6px 24px -16px rgba(0,0,0,.25)}
 /* ---------- footer ---------- */
 footer{background:var(--deep);color:#fff}
 footer a:hover{color:var(--leaf)}
-.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:56px;padding:72px 0 64px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:56px;padding:72px 0 64px}
 .fbrand{display:flex;flex-direction:column;gap:18px}
 .fbrand .logo-img{height:42px}
 .fbrand p{margin:0;font-size:13.5px;line-height:1.8;color:rgba(255,255,255,.62);max-width:34ch}
@@ -345,3 +349,5 @@ html[lang^="zh"] .pcard h3{font-weight:600;letter-spacing:.01em}
 /* CMS：首頁 Banner 有傳「手機圖」（4:5）時，手機上的 hero 跟著改成 4:5。
    mockup 沒有手機專用圖，這個 class 只會出現在接了後台、且有手機圖的時候（app/[locale]/page.tsx） */
 @media(max-width:600px){.hero.hero--mobile{aspect-ratio:4/5}}
+/* 手機上 8:3 的 hero 只有約 140px 高：疊字縮小、說明行收起，避免蓋住半張圖 */
+@media(max-width:600px){.hero .slide-cap{padding:14px 18px 28px}.hero:not(.hero--mobile) .slide-cap-s{display:none}}

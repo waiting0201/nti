@@ -123,6 +123,9 @@ export type Banner = {
   linkUrl: string | null
   openInNewTab: boolean
   imageAlt: string
+  /** 疊在圖上的網頁文字（2026-12-09 起，Figma #2）；null＝不疊字 */
+  title?: string | null
+  caption?: string | null
 }
 
 export type SolutionCard = {
@@ -206,7 +209,14 @@ export type Faq = {
 }
 
 /** 產業趨勢清單的一張卡（2026-11-16 起清單不含內文，內文在詳細頁） */
-export type Trend = { id: number; title: string; summary: string | null; slug: string }
+export type Trend = {
+  id: number
+  title: string
+  summary: string | null
+  slug: string
+  /** 清單卡片封面（2026-12-09 起）；API 已用社群分享圖補位，兩者皆空為 null */
+  coverImagePath?: string | null
+}
 
 /** `/printing-trends/{slug}` 詳細頁 */
 export type TrendDetail = { id: number; title: string; summary: string | null; bodyHtml: string; seo: Seo }
@@ -246,6 +256,9 @@ export type CertificationListItem = {
   sectionTitle: string
   title: string
   description: string | null
+  /** 獲獎記錄依年份分組（2026-12-09 起，Figma #22–23）；其他區塊不使用 */
+  year?: number | null
+  linkUrl?: string | null
 }
 
 /** 碳效率頁的績效表（單元 08 附屬清單，2026-11-05 起）：指標／期間／結果都是該語系的字 */

@@ -4,6 +4,7 @@ import { lookupLegacy } from '@/lib/legacy-redirects'
 import { RENAMED_SLUGS } from '@/lib/renamed-slugs'
 import { ROUTES } from '@/lib/routes'
 import { ZH_ONLY_ROUTES } from '@/lib/careers'
+import { HIDDEN_ROUTES } from '@/lib/hidden-routes'
 import { adminCsp, createNonce, siteCsp } from '@/lib/csp'
 
 /** 與 lib/api.ts 同一個來源；middleware 跑在 Edge runtime，不引那個檔（它帶著 react 的 cache()） */
@@ -192,6 +193,13 @@ async function route(req: NextRequest, forward: Forward) {
    * 只有中文版的頁（lib/careers.ts 的 ZH_ONLY_ROUTES，目前是人才招募）：英文版回 404。
    * `ROUTES` 與 mockup 裡的 `/careers` 留著不刪——刪了 build-pages 下次產生又會長回來。
    */
+  /* 暫時下架的頁（lib/hidden-routes.ts，目前是供應商專區）：所有語系都回 404 */
+  if (HIDDEN_ROUTES.includes(rest)) {
+    const notFound = req.nextUrl.clone()
+    notFound.pathname = `/${current}/page-not-found`
+    return NextResponse.rewrite(notFound, { ...forward, status: 404 })
+  }
+
   if (ZH_ONLY_ROUTES.includes(rest) && current !== 'zh') {
     const notFound = req.nextUrl.clone()
     notFound.pathname = `/${current}/page-not-found`
