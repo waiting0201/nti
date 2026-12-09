@@ -62,6 +62,8 @@ export default async function Page({ params }: Props) {
         )}
       </div></section>
       )}
+      {/* 中段橫幅 1：永續目標表與 CSR 之間；原本那張改為第 2 張（2026-12-09 Figma #39，每頁 2 張、放在內容中間） */}
+      <PageMidBanner src={midBannerSrc(page, 1, "/assets/ref-green-mid1.webp")} alt="Low-VOC eco-inks used on NTI's presses" />
       <section className="section tight"><div className="wrap reveal">
         <div className="dtitle">Corporate Social Responsibility</div>
         <p className="prose wide">Corporate social responsibility is a continuing commitment to behave ethically and contribute to economic development, while improving the quality of life of the workforce and their families as well as the local community and society at large. NTI encourages its staff to take part in philanthropy, community volunteering and environmental clean-up work &mdash; the CSR programme is an extension of how the company already operates, not a separate initiative.</p>
@@ -71,7 +73,7 @@ export default async function Page({ params }: Props) {
         <p className="prose wide">Green printing is a direction the industry is moving in, so materials and equipment are purchased on the premise that they reduce pollution and energy consumption.</p>
         <div className="flist mt-s"><p className="fi"><b>Eco-Friendly Material</b>Main materials &mdash; ink, varnish, lotions and solvents &mdash; comply with RoHS and REACH, and hold FSC&trade; Chain of Custody certification.</p><p className="fi"><b>Waste Treatment</b>Internal sewage treatment and a waste-solvent recovery system separate impurities and recycle what can be reused. Treated wastewater leaves at pH&nbsp;7&ndash;7.8.</p><p className="fi"><b>Energy &amp; Emissions</b>Energy saving and carbon reduction are managed across the continuous production process rather than at a single stage.</p></div>
       </div></section>
-      <PageMidBanner src={midBannerSrc(page, 1, "/assets/ref-green-mid3.webp")} alt="Recovered paper and print waste sorted for recycling" />
+      <PageMidBanner src={midBannerSrc(page, 2, "/assets/ref-green-mid3.webp")} alt="Recovered paper and print waste sorted for recycling" />
       <section className="section tight"><div className="wrap reveal">
         <div className="dtitle">Employee Development</div>
         <p className="prose wide">To build both competitiveness and technical depth, NTI runs education and training for every department and supports staff attending outside lectures and exhibitions.</p>

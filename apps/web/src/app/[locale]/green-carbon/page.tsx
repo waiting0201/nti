@@ -54,6 +54,8 @@ export default async function Page({ params }: Props) {
         <div className="dtitle">Water &amp; solvent</div>
         <p className="prose wide">Waste-oil recovery and wastewater recycling systems run to international environmental standards. Treated water leaves at a COD value of 100&ndash;250&nbsp;mg/L and pH&nbsp;7&ndash;7.8; recovered solvent is separated and reused rather than discarded.</p>
       </div></section>
+      {/* 第 2 張中段橫幅：「水資源」與績效表之間（2026-12-09 Figma #39） */}
+      <PageMidBanner src={midBannerSrc(page, 2, "/assets/ref-green-mid1.webp")} alt="Low-VOC eco-inks used on NTI's presses" />
       {metrics?.length !== 0 && (
       <section className="section tight"><div className="wrap reveal">
         <div className="dtitle">Performance Indicators</div>

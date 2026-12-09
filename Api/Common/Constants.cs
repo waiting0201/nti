@@ -369,9 +369,11 @@ public static class PageMidBannerPages
         [PageKeys.FacilityTour]        = 2,
         [PageKeys.Solutions]           = 1,   // Projects 區塊那張
         [PageKeys.SustainabilityHub]   = 4,
-        [PageKeys.GreenOurAdvantage]   = 1,
-        [PageKeys.GreenCarbon]         = 1,
-        [PageKeys.GreenEsg]            = 1,
+        // 綠色永續四個子頁各 2 張，放在內容中間（2026-12-09 Figma #39）
+        [PageKeys.GreenOurAdvantage]   = 2,
+        [PageKeys.GreenCarbon]         = 2,   // 第 2 張在「水資源」與績效表之間
+        [PageKeys.GreenMaterials]      = 2,
+        [PageKeys.GreenEsg]            = 2,
         // Projects 產業圖示下方那張（客戶 2026-11-11 新增）2026-11-16 改成多張，搬到 PageGalleryPages
     };
 

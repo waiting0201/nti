@@ -40,11 +40,16 @@ export default async function Page({ params }: Props) {
           <p className="prose">NTI Printing is one of Taiwan&rsquo;s most certified eco-friendly printing manufacturers, holding FSC CoC, G7 Master Printer, and ISO 14001 certifications.</p>
           <h2 className="ga-h">Benefit to Clients from Green Printing</h2>
           <p className="prose">Partnering with NTI Printing, a leading green printing company in Taiwan, means your brand doesn&rsquo;t just look exceptional &mdash; it demonstrates a genuine commitment to sustainability. Through advanced green printing practices, carbon-conscious production, and internationally recognized eco-friendly materials, we help businesses strengthen their ESG performance and support the carbon reduction expectations of customers and global markets. By choosing NTI, you enhance your brand reputation, build consumer confidence, and show The Courage to Print Green.</p>
+        </div>
+      </div></section>
+      <PageMidBanner src={midBannerSrc(page, 1, "/assets/ref-green-mid1.webp")} alt="Low-VOC eco-inks used on NTI's presses" />
+      <section className="section tight"><div className="wrap">
+        <div className="ga-block reveal">
           <h2 className="ga-h">What green printing means here</h2>
           <p className="prose">It is not a claim bolted onto the finished job. Every material, ink and solvent we run passes RoHS inspection standards, and the plant operates waste-oil recovery and wastewater recycling systems built to international environmental standards. The advantage shows up as fewer make-ready sheets on the floor, solvent-free lamination, an FSC&trade; claim you can print on the pack, and a supply chain your ESG team can actually evidence.</p>
         </div>
       </div></section>
-      <PageMidBanner src={midBannerSrc(page, 1, "/assets/ref-green-mid4.webp")} alt="CO2-neutral Heidelberg Speedmaster press line" />
+      <PageMidBanner src={midBannerSrc(page, 2, "/assets/ref-green-mid4.webp")} alt="CO2-neutral Heidelberg Speedmaster press line" />
       <section className="section tight"><div className="wrap reveal">
         <div className="dtitle">Company mission</div>
         <p className="prose wide">Keep promoting green packaging and build the full concept of green supply-chain management for our customers &mdash; becoming a printing firm with genuine environmental awareness and a high sense of social responsibility.</p>

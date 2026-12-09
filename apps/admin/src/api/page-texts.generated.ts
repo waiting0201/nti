@@ -3291,6 +3291,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
+        "en": "Low-VOC eco-inks used on NTI's presses",
+        "zh": "NTI 印刷機使用的低 VOC 環保油墨",
+        "kind": "alt",
+        "section": "Benefit to Clients from Green Printing",
+        "count": 1
+      },
+      {
         "en": "What green printing means here",
         "zh": "在這裡，綠色印刷是什麼意思",
         "kind": "text",
@@ -3515,6 +3522,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
+        "en": "Low-VOC eco-inks used on NTI's presses",
+        "zh": "NTI 印刷機使用的低 VOC 環保油墨",
+        "kind": "alt",
+        "section": "Water & solvent",
+        "count": 1
+      },
+      {
         "en": "Performance Indicators",
         "zh": "績效指標",
         "kind": "text",
@@ -3703,6 +3717,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
+        "en": "CO2-neutral Heidelberg Speedmaster press line",
+        "zh": "碳中和的海德堡 Speedmaster 印刷產線",
+        "kind": "alt",
+        "section": "ECO Materials",
+        "count": 1
+      },
+      {
         "en": "Integrated Green Production",
         "zh": "整合式綠色生產",
         "kind": "text",
@@ -3748,6 +3769,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "en": "Environmental responsibility extends beyond the printing press. NTI operates advanced wastewater treatment and recycling systems for both production and domestic water, ensuring discharged water consistently meets strict environmental standards. Together with our renewable solar energy infrastructure and ongoing carbon footprint reduction initiatives, we continue to build a cleaner and more sustainable future.",
         "zh": "環境責任不只停在印刷機旁。NTI 為生產用水與生活用水都設有先進的廢水處理與回收系統，確保排放水持續符合嚴格的環保標準。搭配再生太陽能設施與持續的碳足跡減量行動，我們持續打造更乾淨、更永續的未來。",
         "kind": "text",
+        "section": "Sewage Treatment",
+        "count": 1
+      },
+      {
+        "en": "Recovered paper and print waste sorted for recycling",
+        "zh": "分類回收的紙材與印刷廢料",
+        "kind": "alt",
         "section": "Sewage Treatment",
         "count": 1
       },
@@ -3887,6 +3915,13 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "en": "Timeline",
         "zh": "時程",
         "kind": "text",
+        "section": "NTI Sustainability Goals",
+        "count": 1
+      },
+      {
+        "en": "Low-VOC eco-inks used on NTI's presses",
+        "zh": "NTI 印刷機使用的低 VOC 環保油墨",
+        "kind": "alt",
         "section": "NTI Sustainability Goals",
         "count": 1
       },

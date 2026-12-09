@@ -1259,8 +1259,9 @@ export const SEED: Record<string, Row[]> = {
       "isIndexable": true,
       "hasBanner": true,
       "banner": "/assets/ref-green-mid2.webp",
-      "midBannerCount": 1,
-      "midBanner1": "/assets/ref-green-mid4.webp",
+      "midBannerCount": 2,
+      "midBanner1": "/assets/ref-green-mid1.webp",
+      "midBanner2": "/assets/ref-green-mid4.webp",
       "sortOrder": 15,
       "i18n": {
         "zh": {
@@ -1283,8 +1284,9 @@ export const SEED: Record<string, Row[]> = {
       "isIndexable": true,
       "hasBanner": true,
       "banner": "/assets/ref-green-mid3.webp",
-      "midBannerCount": 1,
+      "midBannerCount": 2,
       "midBanner1": "/assets/ref-green-mid4.webp",
+      "midBanner2": "/assets/ref-green-mid1.webp",
       "sortOrder": 16,
       "i18n": {
         "zh": {
@@ -1307,6 +1309,9 @@ export const SEED: Record<string, Row[]> = {
       "isIndexable": true,
       "hasBanner": true,
       "banner": "/assets/ref-green-mid1.webp",
+      "midBannerCount": 2,
+      "midBanner1": "/assets/ref-green-mid4.webp",
+      "midBanner2": "/assets/ref-green-mid3.webp",
       "sortOrder": 17,
       "i18n": {
         "zh": {
@@ -1329,8 +1334,9 @@ export const SEED: Record<string, Row[]> = {
       "isIndexable": true,
       "hasBanner": true,
       "banner": "/assets/ref-green-mid4.webp",
-      "midBannerCount": 1,
-      "midBanner1": "/assets/ref-green-mid3.webp",
+      "midBannerCount": 2,
+      "midBanner1": "/assets/ref-green-mid1.webp",
+      "midBanner2": "/assets/ref-green-mid3.webp",
       "sortOrder": 18,
       "i18n": {
         "zh": {

@@ -153,8 +153,8 @@ const MID_BANNER_PAGES = {
   'about-benefits': ['about-benefits.html', 1], 'about-certifications': ['about-certifications.html', 1],
   facility: ['facility.html', 1], solutions: ['printing-solutions.html', 1],
   'facility-tour': ['facility-tour.html', 2], 'sustainability-hub': ['green-advantage.html', 4],
-  'green-our-advantage': ['green-our-advantage.html', 1], 'green-carbon': ['green-carbon.html', 1],
-  'green-esg': ['green-esg.html', 1],
+  'green-our-advantage': ['green-our-advantage.html', 2], 'green-carbon': ['green-carbon.html', 2],
+  'green-materials': ['green-materials.html', 2], 'green-esg': ['green-esg.html', 2],
   // projects 那張 2026-11-16 起改為相簿（GALLERY_PAGES），可放多張
 }
 
