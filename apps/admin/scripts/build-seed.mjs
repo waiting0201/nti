@@ -288,12 +288,15 @@ function news() {
     })
   }
 
-  // 首篇大卡
-  const feat = /<a href="([^"]+)" class="news-feature[^"]*"[\s\S]*?<img src="([^"]+)"[\s\S]*?<span class="cat">([^<]*)<\/span><span class="date">([^<]*)<\/span><\/span>\s*<h2>([\s\S]*?)<\/h2>\s*<p>([\s\S]*?)<\/p>/.exec(html)
+  // 首篇大卡。2026-12-09（Figma #34）起大卡不再有摘要 <p>：改取內頁標題下的副標（.sec-sub），
+  // 拿掉的那段摘要就是它，產出與拿掉前相同；沒有副標才退回內頁第一段（同小卡）。
+  // 抽不到就丟例外——以前 <p> 是必要的，拿掉後這篇被靜默漏掉（news 12 → 11 筆）
+  const feat = /<a href="([^"]+)" class="news-feature[^"]*"[\s\S]*?<img src="([^"]+)"[\s\S]*?<span class="cat">([^<]*)<\/span><span class="date">([^<]*)<\/span><\/span>\s*<h2>([\s\S]*?)<\/h2>(?:\s*<p>([\s\S]*?)<\/p>)?/.exec(html)
+  if (!feat && html.includes('class="news-feature')) throw new Error('抽不出 news.html 的首篇大卡——mockup 的版面改了，請改 news() 的規則')
   let order = 0
   if (feat) {
     order += 10
-    push(feat[1], feat[2], text(feat[3]), text(feat[4]), text(feat[5]), text(feat[6]), order)
+    push(feat[1], feat[2], text(feat[3]), text(feat[4]), text(feat[5]), feat[6] ? text(feat[6]) : detailDeck(feat[1]) || detailLead(feat[1]), order)
   }
   const cardRe =
     /<a href="([^"]+)" class="ncard[^"]*"[^>]*>\s*<div class="nc-img"><img src="([^"]+)"[\s\S]*?<span class="cat">([^<]*)<\/span><span class="date">([^<]*)<\/span><\/span>\s*<h3>([\s\S]*?)<\/h3>(?:\s*<p>([\s\S]*?)<\/p>)?/g
@@ -303,6 +306,16 @@ function news() {
     push(m[1], m[2], text(m[3]), text(m[4]), text(m[5]), m[6] ? text(m[6]) : detailLead(m[1]), order)
   }
   return rows
+}
+
+/** 內頁 H1 下的副標（.sec-sub）——首篇大卡的摘要原文 */
+function detailDeck(href) {
+  try {
+    const m = /<div class="sec-sub[^"]*">([\s\S]*?)<\/div>/.exec(readMockup(href))
+    return m ? text(m[1]) : ''
+  } catch {
+    return ''
+  }
 }
 
 /** 卡片沒有摘要欄，取該篇內頁的第一段導言當摘要 */
@@ -643,7 +656,8 @@ function settings() {
   const gallery = pick(/<section class="gallery[^"]*">\s*<img\b[^>]*?\ssrc="([^"]+)"[^>]*?\salt="([^"]*)"/, home, '首頁形象圖帶')
   // 結構化資料是公司身分的權威（出處寫在 lib/jsonld.ts 的註解）：中文法定名與粉專網址讀那份
   const jsonld = read(path.join(repo, 'apps/web/src/lib/jsonld.ts'))
-  const facebook = pick(/sameAs:\s*\['([^']+)'/, jsonld, 'Facebook 粉專網址')[1]
+  // sameAs 是函式（後台有設定就讀設定，沒接 API 時用寫死的那份），粉專網址取它的預設清單
+  const facebook = pick(/function sameAs\b[\s\S]*?return\s*\['(https:\/\/[^']*facebook\.com\/[^']+)'/, jsonld, 'Facebook 粉專網址')[1]
   const legalName = pick(/legalName:\s*'([^']+)'/, jsonld, '公司中文法定名')[1]
 
   return {
