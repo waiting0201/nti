@@ -33,8 +33,7 @@ export default async function Page({ params }: Props) {
           <A href={l("/facility-pre-press")}>Prepress Equipment</A>{' '}
           <A href={l("/facility-eco-printing")}>Environmentally Friendly Printing</A>{' '}
           <A href={l("/facility-post-press")}>Post-Press Processing</A>{' '}
-          <A href={l("/facility-quality")} className="active">Quality Inspection</A>{' '}
-          <A href={l("/facility-tour")}>Factory Tour</A>
+          <A href={l("/facility-quality")} className="active">Quality Inspection</A>
         </nav>
       </div></section>
       <section className="section tight"><div className="wrap reveal">
@@ -86,7 +85,7 @@ export default async function Page({ params }: Props) {
       <section className="section tight"><div className="wrap reveal">
         <p className="prose">Want this applied to your packaging? Send us the brief and we will come back with a spec and a quote.</p>
         <p className="mt-m"><A href={l("/get-a-quote")} className="btn btn-solid">Get a Quote</A></p>
-        <p className="mt-m reveal"><A href={l("/facility-tour")} className="blink">Next: Factory Tour</A></p>
+        <p className="mt-m reveal"><A href={l("/facility-pre-press")} className="blink">Next: Prepress Equipment</A></p>
       </div></section>
     </T>
   )

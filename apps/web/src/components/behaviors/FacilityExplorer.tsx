@@ -40,11 +40,7 @@ export function FacilityExplorer({ overrides }: { overrides?: Record<string, str
       {src:'/assets/fac-qc-chamber.png',cap:'Temperature & humidity chamber',fit:'contain'},
       {src:'/assets/fac-qc-rub.png',cap:'Ink rub tester',fit:'contain'},
       {src:'/assets/fac-qc-gloss.png',cap:'Gloss meter — Elcometer 406',fit:'contain'},
-      {src:'/assets/fac-qc-blister.png',cap:'Blister packing strength tester',fit:'contain'}],
-    tour:[
-      {src:'/assets/fac-tour1.webp',cap:'Factory floor'},
-      {src:'/assets/fac-tour2.webp',cap:'Production aisle'},
-      {src:'/assets/fac-tour-main.webp',cap:'Packaging stock & logistics'}]
+      {src:'/assets/fac-qc-blister.png',cap:'Blister packing strength tester',fit:'contain'}]
   };
 
     const facImg = document.getElementById('facImg') as HTMLImageElement | null

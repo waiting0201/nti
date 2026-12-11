@@ -38,6 +38,8 @@ const MSG = {
                zh: '壓縮檔無法接受：請勿在壓縮檔內放程式、腳本、捷徑或其他壓縮檔。' },
   invalid:   { en: 'Please check the highlighted fields and try again.',
                zh: '請檢查填寫的欄位後再送出一次。' },
+  phone:     { en: 'Please enter your phone number.',
+               zh: '請填寫電話。' },
   failed:    { en: 'Could not send right now. Please try again, or email us directly.',
                zh: '目前無法送出，請稍後再試，或直接寫信給我們。' },
 } as const
@@ -169,6 +171,13 @@ export function PageForm() {
     const submit = form.querySelector('button[type="submit"]') as HTMLButtonElement | null
     const submitLabel = submit?.innerHTML ?? ''
 
+    // 報價單的電話必填（客戶 2026-12-11；聯絡表單選填，抓不到就略過）。瀏覽器內建的提示跟著
+    // 瀏覽器語言走、只打空白也放行，所以自己給訊息
+    const phone = form.querySelector('input[name="phone"][required]') as HTMLInputElement | null
+    const checkPhone = () => phone?.setCustomValidity(phone.value.trim() ? '' : MSG.phone[locale])
+    checkPhone()
+    phone?.addEventListener('input', checkPhone)
+
     mountedForms += 1
     loadRecaptcha()
 
@@ -241,6 +250,7 @@ export function PageForm() {
       ok.hidden = true
       form.hidden = false
       form.reset()
+      checkPhone()
       clear()
     }
 
@@ -248,6 +258,8 @@ export function PageForm() {
     reset?.addEventListener('click', onReset)
     return () => {
       form.removeEventListener('submit', onSubmit)
+      phone?.removeEventListener('input', checkPhone)
+      phone?.setCustomValidity('')
       reset?.removeEventListener('click', onReset)
       mountedForms -= 1
       unloadRecaptcha()

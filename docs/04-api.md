@@ -103,8 +103,8 @@
 > 欄位以 [`08-database.md` §4.12](08-database.md) 的 `QuoteRequest` / `ContactMessage` 為準，下列為完整清單（非摘要）。兩者皆須帶隱私權同意時間，伺服器端另記錄 IP／UA／來源語系。
 
 - `POST /quotes` → 觸發業務通知信 + 客戶確認信（結果記入 `EmailLog`），可串 CRM。
-  必填：`fullName`、`company`、`email`、`quantity`、`requirement`、`consent`
-  選填：`phone`、`solutionId`（產品類型）、`industryCategoryId`、`sizeText`、`materialCategoryId`、`targetDate`、`needsSustainableAdvice`（永續建議勾選）、`attachments[]`（設計稿，PDF/AI/PSD/JPG/PNG/ZIP，單檔 ≤20MB、最多 5 個）
+  必填：`fullName`、`company`、`email`、`phone`（2026-12-11 起）、`quantity`、`requirement`、`consent`
+  選填：`solutionId`（產品類型）、`industryCategoryId`、`sizeText`、`materialCategoryId`、`targetDate`、`needsSustainableAdvice`（永續建議勾選）、`attachments[]`（設計稿，PDF/AI/PSD/JPG/PNG/ZIP，單檔 ≤20MB、最多 5 個）
   回傳系統產生的 `quoteNo`（格式 `Q20260901-0001`）。
 - `POST /contacts` → 通知信。
   必填：`name`、`email`、`message`、`consent`
@@ -227,3 +227,4 @@
 | 2026-11-13 | Tim（Claude Code） | 新增 `GET /redirects/lookup`：前台 middleware 改讀後台的轉址表（單元 16），接上 CMS 後以資料庫為準，內建的舊站對照表只在 API 沒回應時備援。命中即累加 `HitCount` |
 | 2026-11-13 | Tim（Claude Code） | 新增 `GET /pages`（固定頁的索引開關清單，sitemap 用）。`POST /supplier/downloads/{id}/hit` 前台開始實際呼叫（之前只有端點、沒有呼叫端） |
 | 2026-11-17 | Tim（Claude Code） | `POST /quotes`／`POST /contacts`：reCAPTCHA token 可（前端一律）放 `X-Recaptcha-Token` 標頭，讓後端在讀本文前驗證；本文的 `recaptchaToken` 欄位保留相容。新增錯誤碼 `UPLOAD_CONTENT`（ZIP 內含執行檔等）；`UPLOAD_SIZE` 增加「附件合計 > 95MB」與 413「請求本文過大」。細節見 10 §9.5–9.6。`Api/openapi.yaml` 已同步 |
+| 2026-12-11 | Tim（Claude Code） | §3.2：`POST /quotes` 的 `phone` 改必填（客戶會議），缺少時回 `VALIDATION_REQUIRED`；`/contacts` 維持選填 |

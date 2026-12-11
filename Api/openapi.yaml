@@ -947,7 +947,7 @@ components:
 
     QuoteCreate:
       type: object
-      required: [fullName, company, email, quantity, requirement, consent]
+      required: [fullName, company, email, phone, quantity, requirement, consent]
       properties:
         fullName:               { type: string, maxLength: 80 }
         company:                { type: string, maxLength: 120 }

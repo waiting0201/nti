@@ -72,11 +72,7 @@ const MENU: MenuItem[] = [
   {
     key: 'printing-projects',
     href: '/printing-projects',
-    label: 'Projects',
-    sub: [
-      { key: 'printing-projects#industries', href: '/printing-projects#industries', label: <>Industries / Applications</> },
-      { key: 'printing-projects#cases', href: '/printing-projects#cases', label: <>Case Studies &amp; Photos</> },
-    ],
+    label: 'Projects', // 產業應用與精選案例同在這一頁，不出下拉（客戶 2026-12-11）
   },
   {
     key: 'green-advantage',
@@ -96,8 +92,8 @@ const MENU: MenuItem[] = [
     sub: [
       { key: 'news', href: '/news', label: 'Latest News' },
       { key: 'blog', href: '/blog', label: 'Green Vlog' },
-      { key: 'faq', href: '/faq', label: 'FAQ' },
       { key: 'printing-trends', href: '/printing-trends', label: 'Industry Trends' },
+      { key: 'faq', href: '/faq', label: 'FAQ' },
     ],
   },
 ]

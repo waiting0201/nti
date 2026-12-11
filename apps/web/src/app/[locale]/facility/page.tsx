@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { T } from '@/lib/t'
-import { bannerSrc, getPage, midBannerSrc } from '@/lib/api'
-import { PageBanner, PageMidBanner } from '@/components/cms'
+import { bannerSrc, getPage } from '@/lib/api'
+import { PageBanner } from '@/components/cms'
 import { A } from '@/components/A'
 import { mediaUrl } from '@/lib/media'
 import { FacilityExplorer } from '@/components/behaviors/FacilityExplorer'
@@ -32,7 +32,7 @@ export default async function Page({ params }: Props) {
           <h3 className="fac-sub reveal mt-s">Where Technology Meets Sustainability</h3>
           <p className="prose reveal mt-s">NTI Printing integrates advanced pre-press, printing, and post-press systems inside our G7 certified printing plant &mdash; a printing factory in Taiwan designed for precision, efficiency and sustainability. We use Heidelberg and Man Roland presses with in-line varnishing and carbon-balanced systems, reducing energy use and emissions.</p>
           <div className="mt-l"><div className="explorer fac-explorer reveal">
-          <div className="ex-list fac-list"><A href="#pre-press" className="active" data-set="pre">Prepress Equipment</A><A href="#eco-printing" data-set="eco">Environmentally Friendly Printing</A><A href="#post-press" data-set="post">Post-Press Processing</A><A href="#quality" data-set="qc">Quality Inspection</A><A href="#tour" data-set="tour">Factory Tour</A></div>
+          <div className="ex-list fac-list"><A href="#pre-press" className="active" data-set="pre">Prepress Equipment</A><A href="#eco-printing" data-set="eco">Environmentally Friendly Printing</A><A href="#post-press" data-set="post">Post-Press Processing</A><A href="#quality" data-set="qc">Quality Inspection</A></div>
           <div className="ex-media">
             <button className="ex-arrow" id="facPrev" aria-label="Previous"><svg width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="m15 18-6-6 6-6" /></svg></button>
             <div className="ex-stack">
@@ -111,14 +111,6 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
       </div></section>
-      <section className="section tour" id="tour">
-        <div className="wrap"><h2 className="sec-title reveal">Factory Tour</h2>
-          <h3 className="fac-sub reveal mt-s">See Sustainability in Action</h3>
-          <p className="prose reveal mt-s">NTI’s factory is built around environmental care and employee well-being. Our modern, fully air-conditioned office and production facility has been designed to provide a safe, clean and inspiring workplace for every member of our team.</p>
-          <p className="prose reveal mt-s">Visitors can explore our clean water treatment system, energy-efficient production lines, and green facilities designed for both people and the planet.</p>
-          <p className="mt-m reveal"><A href={l("/facility-tour")} className="blink">More details</A></p></div>
-        <PageMidBanner src={midBannerSrc(page, 1, "/assets/fac-tour-main.webp")} alt="Inside the NTI factory floor — palletised packaging stock and clean production aisles" as="div" className="fullbleed tour-photo reveal mt-m" />
-      </section>
       <FacilityExplorer overrides={page?.texts} />
     </T>
   )

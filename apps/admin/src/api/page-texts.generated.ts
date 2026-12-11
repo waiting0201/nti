@@ -1246,14 +1246,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 2
       },
       {
-        "en": "Factory Tour",
-        "zh": "工廠導覽",
-        "kind": "text",
-        "section": "Facilities & Equipment",
-        "count": 2,
-        "tag": "h2"
-      },
-      {
         "en": "Heidelberg Suprasetter 105 S CTP",
         "zh": "海德堡 Suprasetter 105 S CTP",
         "kind": "alt",
@@ -1308,7 +1300,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "zh": "更多細節",
         "kind": "text",
         "section": "Facilities & Equipment",
-        "count": 5
+        "count": 4
       },
       {
         "en": "Heidelberg offset press line",
@@ -1487,35 +1479,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "kind": "text",
         "section": "Facilities & Equipment",
         "count": 1
-      },
-      {
-        "en": "See Sustainability in Action",
-        "zh": "親眼看見永續如何運作",
-        "kind": "text",
-        "tag": "h3",
-        "section": "Factory Tour",
-        "count": 1
-      },
-      {
-        "en": "NTI’s factory is built around environmental care and employee well-being. Our modern, fully air-conditioned office and production facility has been designed to provide a safe, clean and inspiring workplace for every member of our team.",
-        "zh": "NTI 的廠房以環境照護與員工福祉為核心而建。現代化、全廠空調的辦公室與生產設施，是為了給每一位同仁安全、整潔且能激發靈感的工作環境而設計。",
-        "kind": "text",
-        "section": "Factory Tour",
-        "count": 1
-      },
-      {
-        "en": "Visitors can explore our clean water treatment system, energy-efficient production lines, and green facilities designed for both people and the planet.",
-        "zh": "來訪者可以參觀我們的淨水處理系統、節能生產線，以及同時為人與地球著想的綠色設施。",
-        "kind": "text",
-        "section": "Factory Tour",
-        "count": 1
-      },
-      {
-        "en": "Inside the NTI factory floor — palletised packaging stock and clean production aisles",
-        "zh": "NTI 廠內實景 —— 棧板化的包裝庫存與整潔的生產動線",
-        "kind": "alt",
-        "section": "Factory Tour",
-        "count": 1
       }
     ]
   },
@@ -1582,13 +1545,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Quality Inspection",
         "zh": "品質檢驗",
-        "kind": "text",
-        "section": "Prepress Equipment",
-        "count": 1
-      },
-      {
-        "en": "Factory Tour",
-        "zh": "工廠導覽",
         "kind": "text",
         "section": "Prepress Equipment",
         "count": 1
@@ -1770,13 +1726,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Quality Inspection",
         "zh": "品質檢驗",
-        "kind": "text",
-        "section": "Environmentally Friendly Printing",
-        "count": 1
-      },
-      {
-        "en": "Factory Tour",
-        "zh": "工廠導覽",
         "kind": "text",
         "section": "Environmentally Friendly Printing",
         "count": 1
@@ -2000,13 +1949,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Quality Inspection",
         "zh": "品質檢驗",
-        "kind": "text",
-        "section": "Post-Press Processing",
-        "count": 1
-      },
-      {
-        "en": "Factory Tour",
-        "zh": "工廠導覽",
         "kind": "text",
         "section": "Post-Press Processing",
         "count": 1
@@ -2263,13 +2205,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Factory Tour",
-        "zh": "工廠導覽",
-        "kind": "text",
-        "section": "Quality Inspection",
-        "count": 1
-      },
-      {
         "en": "NTI conducts strict quality control throughout every production stage — from materials to finished goods. Each print is tested for accuracy, durability, and consistency using precision tools such as:",
         "zh": "NTI 在每一個生產階段都執行嚴格的品質管控 —— 從材料到成品。每一件印品都以精密儀器檢測準確度、耐久性與一致性，例如：",
         "kind": "text",
@@ -2410,8 +2345,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Next: Factory Tour",
-        "zh": "下一頁：工廠導覽",
+        "en": "Next: Prepress Equipment",
+        "zh": "下一頁：印前設備",
         "kind": "text",
         "section": "Measurement & Test Equipment",
         "count": 1
@@ -2443,13 +2378,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Facilities & Equipment",
-        "zh": "設備與廠房",
-        "kind": "text",
-        "section": "頁首",
-        "count": 1
-      },
-      {
         "en": "Factory Tour",
         "zh": "工廠導覽",
         "kind": "text",
@@ -2465,29 +2393,22 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Prepress Equipment",
-        "zh": "印前設備",
+        "en": "The NTI Difference",
+        "zh": "南台彩藝的差異",
         "kind": "text",
         "section": "Factory Tour",
         "count": 1
       },
       {
-        "en": "Environmentally Friendly Printing",
-        "zh": "環保印刷流程",
+        "en": "Benefits to Clients",
+        "zh": "客戶效益",
         "kind": "text",
         "section": "Factory Tour",
         "count": 1
       },
       {
-        "en": "Post-Press Processing",
-        "zh": "印後加工",
-        "kind": "text",
-        "section": "Factory Tour",
-        "count": 1
-      },
-      {
-        "en": "Quality Inspection",
-        "zh": "品質檢驗",
+        "en": "Certifications, Partnerships & Awards",
+        "zh": "品質認證與永續實踐",
         "kind": "text",
         "section": "Factory Tour",
         "count": 1
@@ -4180,7 +4101,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Green Vlog",
-        "zh": "綠色部落格",
+        "zh": "永續影音",
         "kind": "text",
         "section": "Insights",
         "count": 1
@@ -4188,21 +4109,6 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Watch how low-carbon packaging is actually made",
         "zh": "看看低碳包裝實際上是怎麼做出來的",
-        "kind": "text",
-        "tag": "h3",
-        "section": "Insights",
-        "count": 1
-      },
-      {
-        "en": "FAQ",
-        "zh": "常見問題",
-        "kind": "text",
-        "section": "Insights",
-        "count": 1
-      },
-      {
-        "en": "Minimums, lead times, certifications — answered",
-        "zh": "最小量、交期、認證 —— 都有答案",
         "kind": "text",
         "tag": "h3",
         "section": "Insights",
@@ -4218,6 +4124,21 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       {
         "en": "Where sustainable packaging is heading next",
         "zh": "永續包裝接下來要往哪裡走",
+        "kind": "text",
+        "tag": "h3",
+        "section": "Insights",
+        "count": 1
+      },
+      {
+        "en": "FAQ",
+        "zh": "常見問題",
+        "kind": "text",
+        "section": "Insights",
+        "count": 1
+      },
+      {
+        "en": "Minimums, lead times, certifications — answered",
+        "zh": "最小量、交期、認證 —— 都有答案",
         "kind": "text",
         "tag": "h3",
         "section": "Insights",
@@ -4300,7 +4221,7 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
       },
       {
         "en": "Green Vlog",
-        "zh": "綠色部落格",
+        "zh": "永續影音",
         "kind": "text",
         "section": "頁首",
         "count": 2,
@@ -5358,8 +5279,8 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "count": 1
       },
       {
-        "en": "Phone",
-        "zh": "電話",
+        "en": "Phone *",
+        "zh": "電話 *",
         "kind": "text",
         "section": "Get a Quote",
         "count": 1

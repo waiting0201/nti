@@ -187,7 +187,7 @@ export const vlog: Unit = {
   title: 'Green Vlog',
   group: '內容',
   phase: 'P4',
-  frontend: '綠色部落格',
+  frontend: '永續影音',
   sortable: true,
   hasStatus: true,
   fields: [

@@ -26,7 +26,7 @@ export const BREADCRUMBS: Record<string, Crumb[]> = {
   "/blog": [
     {"en":"Home","zh":"首頁","path":"/"},
     {"en":"Insights","zh":"知識中心","path":"/insights"},
-    {"en":"Green Vlog","zh":"綠色部落格"},
+    {"en":"Green Vlog","zh":"永續影音"},
   ],
   "/cardboard": [
     {"en":"Home","zh":"首頁","path":"/"},
@@ -77,7 +77,6 @@ export const BREADCRUMBS: Record<string, Crumb[]> = {
   "/facility-tour": [
     {"en":"Home","zh":"首頁","path":"/"},
     {"en":"About Us","zh":"關於我們","path":"/differences"},
-    {"en":"Facilities & Equipment","zh":"設備與廠房","path":"/facility"},
     {"en":"Factory Tour","zh":"工廠導覽"},
   ],
   "/facility": [

@@ -920,8 +920,6 @@ export const SEED: Record<string, Row[]> = {
       "isIndexable": true,
       "hasBanner": true,
       "banner": "/assets/fac-banner.webp",
-      "midBannerCount": 1,
-      "midBanner1": "/assets/fac-tour-main.webp",
       "sortOrder": 6,
       "i18n": {
         "zh": {

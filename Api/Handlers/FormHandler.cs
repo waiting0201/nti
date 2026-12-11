@@ -170,6 +170,7 @@ public sealed class FormHandler(
         Require(dto.FullName, "fullName");
         Require(dto.Company, "company");
         Require(dto.Email, "email");
+        Require(dto.Phone, "phone");   // 客戶 2026-12-11 改必填（聯絡表單仍是選填）
         Require(dto.Quantity, "quantity");
         Require(dto.Requirement, "requirement");
         RequireEmail(dto.Email!);

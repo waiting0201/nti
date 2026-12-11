@@ -381,3 +381,12 @@ sqlcmd -S <server> -d NTI -I -b -i db/content/400_trend_detail.sql
 ```bash
 sqlcmd -S <server> -d NTI -I -b -i db/content/410_industry_textiles.sql
 ```
+
+## 460_meeting_dec11.sql
+
+客戶 2026-12-11 會議的內容配合：`green-vlog` 中文 SEO 標題與描述的「綠色 Vlog」改「永續影音」（只換這個詞）、
+刪除 `/facility` 工廠導覽區塊移除後對不到原文的頁面文字覆寫。不需 migration，冪等。**隨新版前台部署時跑**。
+
+```bash
+sqlcmd -S <server> -d NTI -I -b -i db/content/460_meeting_dec11.sql
+```

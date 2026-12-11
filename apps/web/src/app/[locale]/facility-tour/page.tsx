@@ -58,14 +58,13 @@ export default async function Page({ params }: Props) {
     <T locale={locale} overrides={page?.texts}>
       <PageBanner src={bannerSrc(page, "/assets/fac-tour-main.webp")} alt="Inside the NTI factory floor — palletised packaging stock and clean production aisles" />
       <section className="section subhead"><div className="wrap">
-        <div className="crumb reveal"><A href={l("/")}>Home</A><span>&rsaquo;</span><A href={l("/differences")}>About Us</A><span>&rsaquo;</span><A href={l("/facility")}>Facilities &amp; Equipment</A><span>&rsaquo;</span><b>Factory Tour</b></div>
+        <div className="crumb reveal"><A href={l("/")}>Home</A><span>&rsaquo;</span><A href={l("/differences")}>About Us</A><span>&rsaquo;</span><b>Factory Tour</b></div>
         <h1 className="sec-title reveal">Factory Tour</h1>
         <div className="sec-sub reveal">People are part of our sustainability journey</div>
         <nav className="pr-tabs reveal" aria-label="Section pages">
-          <A href={l("/facility-pre-press")}>Prepress Equipment</A>{' '}
-          <A href={l("/facility-eco-printing")}>Environmentally Friendly Printing</A>{' '}
-          <A href={l("/facility-post-press")}>Post-Press Processing</A>{' '}
-          <A href={l("/facility-quality")}>Quality Inspection</A>{' '}
+          <A href={l("/about-difference")}>The NTI Difference</A>{' '}
+          <A href={l("/about-benefits")}>Benefits to Clients</A>{' '}
+          <A href={l("/about-certifications")}>Certifications, Partnerships &amp; Awards</A>{' '}
           <A href={l("/facility-tour")} className="active">Factory Tour</A>
         </nav>
       </div></section>

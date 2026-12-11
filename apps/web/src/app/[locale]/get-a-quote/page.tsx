@@ -51,7 +51,7 @@ export default async function Page({ params }: Props) {
                 <label className="field">Full name *<input required name="fullName" type="text" placeholder="Jane Chen" /></label>{' '}
                 <label className="field">Company *<input required name="company" type="text" placeholder="Brand Co., Ltd." /></label>{' '}
                 <label className="field">Email *<input required name="email" type="email" placeholder="jane@brand.com" /></label>{' '}
-                <label className="field">Phone<input name="phone" type="tel" placeholder="+886 &hellip;" /></label>
+                <label className="field">Phone *<input required name="phone" type="tel" placeholder="+886 &hellip;" /></label>
               </div>
             </div>
             <div>

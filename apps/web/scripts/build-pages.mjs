@@ -274,6 +274,7 @@ const HAND_MAINTAINED = new Set([
   'careers',                // 職缺
   'about-certifications',   // 認證牆
   'contact',                // 公司資訊（網站設定 21，非內容單元）
+  'get-a-quote',            // 業務信箱（網站設定 company.email）
   'supplier-area',          // 公告／規範／下載
   'facility-pre-press', 'facility-eco-printing', 'facility-post-press', 'facility-quality',
   'colorbox', 'cardboard', 'uv-printing', 'other-printing',   // 品項卡＋h1／副標／介紹
@@ -328,7 +329,7 @@ for (const file of files) {
   // 中段橫幅接後台（單元 15「中段橫幅 1～4」，後端 PageMidBannerPages）：頁中段的 .fac-banner.reveal
   // 依出現順序編號。張數要與後端一致，對不上時後台的種子產生器（build-seed.mjs）會直接報錯。
   // 外框不一定是 <section class="fac-banner reveal">：printing-solutions 是 <div class="fac-banner reveal mt-m">、
-  // facility 的工廠導覽照是 <div class="fullbleed tour-photo reveal mt-m">，原樣帶進 as／className
+  // .fullbleed.tour-photo 是 facility 的工廠導覽照（2026-12-11 已移除）的外框，原樣帶進 as／className
   let midCount = 0
   if (pageKey) {
     jsx = jsx.replace(

@@ -42,6 +42,7 @@ NTI Printing 官方網站建置案。NTI 為包裝印刷廠，品牌精神為
 | [現有網站盤點與內容遷移](reference/現有網站盤點與內容遷移.md) | 舊站 nti-printing.com 頁面/內容盤點、新舊頁面對應、缺漏頁面與待製內容、待決策點 |
 | [舊站 301 對照表](reference/舊站301對照表.md) | 舊站 229 條網址逐條的轉址落點與覆蓋率（由 `tools/check-legacy-redirects.mjs --write` 產生） |
 | [線上選盒・3D・會員估價功能規劃（PDF）](reference/output/NTI_線上估價功能規劃.pdf) | 給客戶看的提案 v2：3D 選盒（盒型／紙材／工藝）、訪客／會員／VIP 分級、會員名單給業務跟進、參考估價、15 款建議盒型、3D 展示的分工（NTI 提供／我方製作／驗收標準）與 NTI 待提供事項；以一次完成為準，第 14 節附分期選項；**AI 一句話選盒拆為第 15 節的獨立功能（可選）**（需 AI 服務費）（HTML 原始檔同目錄）。**草案，尚未納入本期範圍；會員系統原本不在本期** |
+| [12-11 會議需求回覆（PDF）](reference/output/NTI_20261211會議需求回覆.pdf) | 給客戶：8 項需求的處理狀態、字級規格建議、最新消息與供應商登入的評估、資訊同仁四題的回答與切換網站待提供清單（HTML 原始檔同目錄） |
 | [SEO 驗收對照表](reference/output/SEO驗收對照表.md) | 客戶《SEO 驗收檢核表》40 條逐條對照本專案現況：可驗收／有落差／待客戶提供，含行動清單（Excel 版與產生器同在 `reference/output/`） |
 | [**後端專案說明**](Api/README.md) | `Api/`：Azure Functions .NET 10 API——本機執行、結構、預設拒絕授權與雙 audience 的注意事項 |
 | [前端專案說明](apps/web/README.md) | `apps/web/`：Next.js 公開站——結構、素材同步、版面一致性怎麼保證、`verify:markup` 驗收閘 |
@@ -158,6 +159,7 @@ NTI/
   db/tools/sqlcmd.sh NTI < db/content/430_quote_step3_rekey.sql     # 索取報價步驟 3 改原文後，後台的中英覆寫搬到新原文上（前台照後台顯示）
   db/tools/sqlcmd.sh NTI < db/content/440_figma_dec09.sql           # Emily Figma 意見：獲獎標題的「2026｜」搬進年份欄、清掉拿掉的文案留下的覆寫（須先套 EF migration Dec09FigmaFixes）
   db/tools/sqlcmd.sh NTI < db/content/450_award_links.sql          # 獲獎記錄 3 筆補文章連結（中英）＋清英文標題殘留的年份前綴
+  db/tools/sqlcmd.sh NTI < db/content/460_meeting_dec11.sql        # 客戶 12-11 會議：「綠色部落格」改名「永續影音」的 SEO＋清掉設備與廠房頁失效的覆寫
   db/tools/sqlcmd.sh NTI < db/verify/verify-ef.sql             # 應輸出「全數 PASS」
   ```
 
