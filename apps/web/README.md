@@ -46,8 +46,8 @@ CMS 資料**完全不快取**（見〈存檔後多久才更新〉），所以改
 | `/contact`、footer、首頁形象圖帶 | **網站設定**（單元 21，`/site-settings`）——公司資訊、社群網址、圖帶 |
 
 其餘頁面的內容是**固定文案**（docs/08 決議 3：固定頁的內容寫死在前端，
-CMS 只管 SEO），所以它們只接 SEO。首頁 `featuredNews` API 有回但前台不顯示——mockup 首頁沒有消息區塊，
-要加得先有設計。
+CMS 只管 SEO），所以它們只接 SEO。首頁頁尾上方的最新消息取 `/news` 最新 4 則；
+API 另回的 `featuredNews`（後台勾選的精選）前台不用。
 
 網站設定走 [`src/lib/site-settings.ts`](src/lib/site-settings.ts)：讀不到（沒設 API base、
 端點掛了）回 `null`，呼叫端就渲染寫死的 mockup 內容；讀到了但某個 key 是空的，

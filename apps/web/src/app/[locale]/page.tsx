@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { preload } from 'react-dom'
 import { T } from '@/lib/t'
 import { A } from '@/components/A'
-import { CertificationLogos, ClientLogos, HeroSlides } from '@/components/cms'
-import { cmsMedia, getHome, getPage, isPlaceholderMedia } from '@/lib/api'
+import { CertificationLogos, ClientLogos, HeroSlides, HomeNews } from '@/components/cms'
+import { cmsMedia, getHome, getNews, getPage, isPlaceholderMedia } from '@/lib/api'
 import { getSettingMap } from '@/lib/site-settings'
 import { mediaUrl } from '@/lib/media'
 import { HeroSlider } from '@/components/behaviors/HeroSlider'
@@ -22,9 +22,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { locale } = await params
-  // 三支各自獨立，序列 await 等於白等 round trip。
+  // 四支各自獨立，序列 await 等於白等 round trip。
   // page：後台「頁面文字」的覆寫（單元 15）；沒接 API 或沒改過就是 undefined，照 mockup 原文
-  const [home, settings, page] = await Promise.all([getHome(locale), getSettingMap(locale), getPage(locale, 'home')])
+  const [home, settings, page, news] = await Promise.all([getHome(locale), getSettingMap(locale), getPage(locale, 'home'), getNews(locale)])
+  // 頁尾上方的最新消息：API 已依發佈日新到舊排序。不用 home.featuredNews——那只有後台勾「精選」的幾則
+  const latest = (news ?? []).slice(0, 4)
   const l = withLocale(locale)
   const gallery = settings?.['home.gallery_image']
   // 「印刷解決方案」四張卡：標題、短述、封面與封面替代文字來自後台 02；副標照 mockup。
@@ -301,6 +303,26 @@ export default async function Page({ params }: Props) {
               )}
             </div>
           </div>
+        </div>
+      </section>
+      )}
+
+      {/* ============ LATEST NEWS（後台 04 依發佈日最新 4 則；接了 CMS 但沒有消息就不顯示）============ */}
+      {(!home || latest.length > 0) && (
+      <section className="hnews" id="latest-news">
+        <div className="wrap">
+          <h2 className="sec-h reveal">Latest News</h2>
+          <div className="hn-list reveal">
+            {home ? <HomeNews items={latest} locale={locale} /> : (
+            <>
+            <A href={l("/news-global-views-esg-award")} className="hn-item"><time className="hn-date">2026.06.30</time><span className="hn-title">NTI wins a 2026 Global Views ESG Award for low-carbon operations</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></A>{' '}
+            <A href={l("/news-firefighter-boardgame")} className="hn-item"><time className="hn-date">2026.03.13</time><span className="hn-title">NTI donates a paper-model board game promoting disaster-prevention education</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></A>{' '}
+            <A href={l("/news-national-sustainable-development-award")} className="hn-item"><time className="hn-date">2026.03.09</time><span className="hn-title">NTI receives the National Sustainable Development Award</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></A>{' '}
+            <A href={l("/news-taicca-partnership")} className="hn-item"><time className="hn-date">2025.11.13</time><span className="hn-title">NTI signs an ESG for Culture letter of intent with TAICCA</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></A>
+            </>
+            )}
+          </div>
+          <p className="hn-more reveal"><A href={l("/news")} className="btn btn-out">View all news</A></p>
         </div>
       </section>
       )}

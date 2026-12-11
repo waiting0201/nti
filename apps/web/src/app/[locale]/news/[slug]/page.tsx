@@ -146,7 +146,7 @@ export default async function Page({ params }: Props) {
       {item.tags.length > 0 && (
         <section className="section tight"><div className="wrap reveal">
           <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', opacity: .6 }}>
+            <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', opacity: .6 }}>
               {tr(locale, 'Tags')}
             </span>
             {item.tags.map((t) => (
@@ -154,7 +154,7 @@ export default async function Page({ params }: Props) {
                 key={t.id}
                 href={l(`/news/tag/${t.slug}`)}
                 className="btn btn-out btn-sm"
-                style={{ fontSize: '.8rem', padding: '.45em 1em' }}
+                style={{ fontSize: '.9375rem', padding: '.45em 1em' }}
               >
                 {t.name}
               </A>

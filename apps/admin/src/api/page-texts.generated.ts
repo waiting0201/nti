@@ -300,6 +300,21 @@ export const PAGE_TEXTS: Record<string, { mockup: string; items: PageTextItem[] 
         "kind": "text",
         "section": "Our Clients",
         "count": 1
+      },
+      {
+        "en": "Latest News",
+        "zh": "最新消息",
+        "kind": "text",
+        "tag": "h2",
+        "section": "Latest News",
+        "count": 1
+      },
+      {
+        "en": "View all news",
+        "zh": "看更多",
+        "kind": "text",
+        "section": "Latest News",
+        "count": 1
       }
     ]
   },

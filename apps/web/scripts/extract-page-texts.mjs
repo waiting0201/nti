@@ -89,6 +89,7 @@ const CMS_BLOCKS = {
     between('<a class="slide on"', '<button class="sbtn prev"'),     // 輪播（01 home-banner）
     between('<div class="cert-wall reveal"', '</section>'),          // Proof 認證牆（08）
     between('<div class="logo-track">', '</section>'),               // 客戶輪播（09）
+    between('<div class="hn-list reveal">', '<p class="hn-more'),    // 最新消息（04）
   ],
   'about-certifications': [
     /<section class="section certs reveal">[\s\S]*?<\/section>/,  // 認證 logo 牆（08）

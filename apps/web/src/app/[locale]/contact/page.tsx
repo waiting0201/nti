@@ -72,7 +72,7 @@ export default async function Page({ params }: Props) {
               <button id="pgReset" type="button">Send another message</button>
             </div>
             <form className="form-card reveal" id="pgForm">
-              <h2 style={{ fontSize: "1.25rem", fontWeight: "800", color: "var(--grey)" }}>Send us a message</h2>
+              <h2 style={{ fontSize: "1.375rem", fontWeight: "800", color: "var(--grey)" }}>Send us a message</h2>
               <div className="f2col">
                 <label className="field">Name *<input required name="name" type="text" placeholder="Your name" /></label>{' '}
                 <label className="field">Email *<input required name="email" type="email" placeholder="you@company.com" /></label>{' '}

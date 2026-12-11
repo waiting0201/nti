@@ -1070,6 +1070,7 @@ export const ZH: Record<string, string> = {
   "Automated die-cutting, folder-gluing, window patching and laminating, with finishing methods confirmed to each project’s specifications.": "自動模切、糊盒、開窗貼膜與貼合，依專案規格確認加工方式。",
   "Products": "產品",
   "View more projects": "看更多案例",
+  "View all news": "看更多",
   "Direct to plate, in house": "直接製版，自廠輸出",
   "X-Rite i1iO & eXact spectrophotometers — spectrum colour control testing apparatus.": "X-Rite i1iO 與 eXact 分光光度計 —— 光譜色彩控制檢測儀器。",
   "IC Plate II plate checker — measures percentage dot area and analyzes the data to adjust dot areas.": "IC Plate II 印版檢測儀 —— 量測網點面積百分比並分析數據以調整網點。",

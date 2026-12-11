@@ -97,7 +97,7 @@ export function VlogPlayer() {
       )}
       {/* 後台 05 的「說明」（卡片的 data-desc）：有填才顯示，疊在張數上方；樣式就地寫（mockup 沒有這個元素） */}
       {clip.desc && (
-        <p style={{ position: 'absolute', left: 0, right: 0, bottom: 40, padding: '0 76px', textAlign: 'center', color: 'rgba(255,255,255,.85)', fontSize: '.9rem', lineHeight: 1.5, maxHeight: '3em', overflow: 'hidden', pointerEvents: 'none' }}>
+        <p style={{ position: 'absolute', left: 0, right: 0, bottom: 40, padding: '0 76px', textAlign: 'center', color: 'rgba(255,255,255,.85)', fontSize: '1rem', lineHeight: 1.5, maxHeight: '3em', overflow: 'hidden', pointerEvents: 'none' }}>
           {clip.desc}
         </p>
       )}

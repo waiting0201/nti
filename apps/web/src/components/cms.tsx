@@ -47,6 +47,20 @@ const Play = () => (
 )
 
 // ── 04 news ───────────────────────────────────────────────────────────────
+/** 首頁「最新消息」的列（日期＋標題） */
+export function HomeNews({ items, locale }: { items: NewsCard[]; locale: Locale }) {
+  const l = withLocale(locale)
+  return items.map((item) => (
+    <A key={item.id} href={l(`/news/${item.slug}`)} className="hn-item">
+      <time className="hn-date" dateTime={item.publishDate.slice(0, 10)}>{dot(item.publishDate)}</time>
+      <span className="hn-title">{item.title}</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </A>
+  ))
+}
+
 export function NewsList({ items, locale }: { items: NewsCard[]; locale: Locale }) {
   const l = withLocale(locale)
 
@@ -493,7 +507,7 @@ function CertificationGrid({ items, locale, className }: { items: Certification[
         return line ? (
           <figure key={c.id} style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
             {logo}
-            <figcaption style={{ fontSize: 12, lineHeight: 1.4, opacity: 0.75, textAlign: 'center', maxWidth: 200 }}>
+            <figcaption style={{ fontSize: 14, lineHeight: 1.4, opacity: 0.75, textAlign: 'center', maxWidth: 200 }}>
               <b style={{ display: 'block' }}>{c.name}</b>
               {line}
             </figcaption>
@@ -898,7 +912,7 @@ export function SupplierNotices({ items, locale }: { items: SupplierNotice[]; lo
         n.bodyHtml?.trim() ? (
           <details key={n.id}>
             <summary className="notice" style={{ cursor: 'pointer', listStyle: 'none' }}>{row(n)}</summary>
-            <div style={{ padding: '14px 6px 20px', borderBottom: '1px solid var(--line)', fontSize: '.9rem', lineHeight: 1.7 }}>
+            <div style={{ padding: '14px 6px 20px', borderBottom: '1px solid var(--line)', fontSize: '1rem', lineHeight: 1.7 }}>
               {/* BodyHtml 是後台富文本編輯器產生的，不是使用者輸入 */}
               <div className="rte compact" dangerouslySetInnerHTML={{ __html: n.bodyHtml }} />
               {n.attachmentPath && (
