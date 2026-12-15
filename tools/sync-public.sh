@@ -26,6 +26,14 @@
 #
 # 作法：用暫存 index 重建 tree，不動工作目錄。每個 public commit 保留來源的訊息、
 # 作者與日期，並加註 X-Source-Commit 供下次判斷進度。append-only，永不需要 force push。
+#
+# 用法：
+#   tools/sync-public.sh                    逐筆搬（預設）
+#   tools/sync-public.sh --squash "說明"    尚未同步的 commit 併成一筆，只帶最後的內容
+#
+# 何時用 --squash：尚未同步的 commit 裡，有任何一筆的「舊版內容」或「commit 說明」不適合公開
+# （例如報價金額）。逐筆搬會把中間版本與原說明一起帶過去，事後在最新版刪掉也沒用。
+# 併成一筆時改用這裡給的說明，中間版本不會進入公開分支。
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -34,6 +42,16 @@ DST=public
 EXCLUDE="reference planning mockup mockup2 .wrangler db/local"
 MAX_PACK_MB=50    # 封包總量（2026-09-09 為 2.1MB）
 MAX_BLOB_MB=2     # 單一檔案（2026-09-09 最大 0.27MB）
+
+usage() { echo "用法：tools/sync-public.sh [--squash \"公開用的 commit 說明\"]" >&2; exit 2; }
+SQUASH_MSG=""
+case "${1:-}" in
+    "") [ $# -eq 0 ] || usage ;;
+    --squash)
+        { [ $# -eq 2 ] && [ -n "${2//[[:space:]]/}" ]; } || usage
+        SQUASH_MSG=$2$'\n' ;;   # 補空行，說明與 X-Source-Commit 才不會併成同一行標題
+    *) usage ;;
+esac
 
 if git rev-parse --verify -q "refs/heads/$DST" >/dev/null; then
     parent=$(git rev-parse "$DST")
@@ -50,6 +68,13 @@ commits=$(git rev-list --reverse "$range" 2>/dev/null || true)
 if [ -z "$commits" ]; then
     echo "public 已與 $SRC 同步，無需動作。"
     exit 0
+fi
+
+# 併成一筆：只取最後一個 commit 的內容。X-Source-Commit 仍指向它，下次從這裡接續。
+if [ -n "$SQUASH_MSG" ]; then
+    echo "併成一筆（原說明與中間版本不會公開）："
+    for c in $commits; do echo "  $(git log -1 --format='%h %s' "$c")"; done
+    commits=$(git rev-parse "$SRC")
 fi
 
 tmpidx=$(mktemp -t nti-sync-idx)
@@ -75,7 +100,8 @@ for c in $commits; do
     export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE \
            GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE
 
-    msg="$(git log -1 --format=%B "$c")
+    subject=${SQUASH_MSG:-$(git log -1 --format=%B "$c")}
+    msg="$subject
 X-Source-Commit: $c"
 
     if [ -n "$parent" ]; then
@@ -86,7 +112,7 @@ X-Source-Commit: $c"
     parent=$new
     n=$((n + 1))
     printf '  %s → %s  %s\n' "$(git rev-parse --short "$c")" "$(git rev-parse --short "$new")" \
-        "$(git log -1 --format=%s "$c")"
+        "$(git log -1 --format=%s "$new")"
 done
 
 # 第一層：單一檔案。漏網的素材目錄會在這裡當場現形，附上檔名。

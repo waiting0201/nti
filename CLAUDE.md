@@ -41,7 +41,8 @@ NTI Printing 官方網站建置案。NTI 為包裝印刷廠，品牌精神為
 | [品牌簡報：首頁版型](reference/NTI_Brand_Deck_首頁版型.pptx) | 客戶 2026-09-01 版首頁內容順序與 What We Do／Why NTI／Proof 三區塊的文案與配色稿 |
 | [現有網站盤點與內容遷移](reference/現有網站盤點與內容遷移.md) | 舊站 nti-printing.com 頁面/內容盤點、新舊頁面對應、缺漏頁面與待製內容、待決策點 |
 | [舊站 301 對照表](reference/舊站301對照表.md) | 舊站 229 條網址逐條的轉址落點與覆蓋率（由 `tools/check-legacy-redirects.mjs --write` 產生） |
-| [線上選盒・3D・會員估價功能規劃（PDF）](reference/output/NTI_線上估價功能規劃.pdf) | 給客戶看的提案 v2：3D 選盒（盒型／紙材／工藝）、訪客／會員／VIP 分級、會員名單給業務跟進、參考估價、15 款建議盒型、3D 展示的分工（NTI 提供／我方製作／驗收標準）與 NTI 待提供事項；以一次完成為準，第 14 節附分期選項；**AI 一句話選盒拆為第 15 節的獨立功能（可選）**（需 AI 服務費）（HTML 原始檔同目錄）。**草案，尚未納入本期範圍；會員系統原本不在本期** |
+| [線上選盒・3D・會員估價功能規劃（PDF）](reference/output/NTI_線上估價功能規劃.pdf) | 給客戶看的提案 v3（合併客戶延伸版）：3D 選盒（盒型／紙材／工藝）、訪客／會員／VIP 分級、會員名單給業務跟進、參考估價、15 款建議盒型、3D 展示的分工（NTI 提供／我方製作／驗收標準）與 NTI 待提供事項；以一次完成為準，第 14 節附分期選項；**AI 一句話選盒（第 15 節，需 AI 服務費）與 3D 消費情境展示（第 16 節，貨架／吊掛／禮品場景）皆為獨立功能（可選）**；附錄為新商模方向（公版禮盒／供應商／媒合，待討論）（HTML 原始檔同目錄）。**草案，尚未納入本期範圍；會員系統原本不在本期** |
+| [線上選盒功能報價單（PDF）](reference/output/NTI_線上選盒功能報價單.pdf) | 依規劃書 v3 分項報價（A 3D 線上選盒／B AI 一句話選盒／C 3D 消費情境展示＋D 逐項選配）；金額與人天只寫在文件內，**不要寫進本檔（會同步到公開 repo）**；付款比例與有效期限待填（HTML 原始檔同目錄） |
 | [12-11 會議需求回覆（PDF）](reference/output/NTI_20261211會議需求回覆.pdf) | 給客戶資訊同仁：Cookie、CDN、技術架構、切換網站待提供清單四題的回覆（HTML 原始檔同目錄） |
 | [SEO 驗收對照表](reference/output/SEO驗收對照表.md) | 客戶《SEO 驗收檢核表》40 條逐條對照本專案現況：可驗收／有落差／待客戶提供，含行動清單（Excel 版與產生器同在 `reference/output/`） |
 | [**後端專案說明**](Api/README.md) | `Api/`：Azure Functions .NET 10 API——本機執行、結構、預設拒絕授權與雙 audience 的注意事項 |
@@ -241,6 +242,8 @@ NTI/
 
   - `sync-public.sh` 用 plumbing 重建 tree，**不動工作目錄**（毫秒級，不會複製 2.5GB），
     保留每個 commit 的訊息／作者／日期並加註 `X-Source-Commit`；**append-only，永不需要 force push**。
+  - ⚠️ 預設會**逐筆**搬 commit，中間版本與 commit 說明都會公開。未同步的 commit 若含不宜公開的內容
+    （如報價金額），改用 `tools/sync-public.sh --squash "公開用的說明"` 併成一筆；事後在最新版刪掉沒有用。
   - `.githooks/pre-push` 會擋下任何含 `reference/` 的 ref 推向 `Remote_GitHub`
     （2.3GB 會撞上 GitHub 的 2GB 單次推送上限）。
   - **重新 clone 後必須執行 `git config core.hooksPath .githooks`**，否則安全網不生效。
