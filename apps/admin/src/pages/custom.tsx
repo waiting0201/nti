@@ -161,7 +161,163 @@ export function SettingPage() {
           </button>
         </div>
       </div>
+
+      {/* 含個資與密碼雜湊，只給 setting.edit（種子裡只有超管）；後端權限表同一條 */}
+      {canEdit && <BackupCard />}
     </>
+  )
+}
+
+/* ── 21 網站設定：資料備份 ───────────────────────────────── */
+
+const BACKUP_STATUS: Record<api.BackupJob['status'], [string, string]> = {
+  queued: ['warn', '排隊中'],
+  running: ['info', '產生中'],
+  done: ['ok', '完成'],
+  failed: ['danger', '失敗'],
+}
+
+/** 後端存 UTC，畫面一律顯示台北時間 */
+const fmtTaipei = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleString('zh-TW', {
+        timeZone: 'Asia/Taipei', hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+      })
+    : '—'
+
+const fmtBytes = (n: number | null | undefined) =>
+  n == null ? '—'
+  : n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GB`
+  : n >= 1024 ** 2 ? `${(n / 1024 ** 2).toFixed(1)} MB`
+  : `${Math.max(1, Math.round(n / 1024))} KB`
+
+/**
+ * 資料庫每張表轉 JSON ＋ Blob 三個容器的檔案，打包成一個 zip（後端 BackupService）。
+ *
+ * 按下去只是排隊：後端每分鐘撿一次，產生完之後這裡才出現「下載」。有排隊或產生中的工作時
+ * 每 3 秒重抓一次清單，其餘時間不輪詢。只保留最近 5 份，更舊的由後端自動刪除。
+ */
+function BackupCard() {
+  const [jobs, setJobs] = useState<api.BackupJob[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [downloading, setDownloading] = useState('')
+
+  const load = () =>
+    api
+      .listBackups()
+      .then(setJobs)
+      .catch((err: Error) => {
+        setJobs((prev) => prev ?? [])
+        toast(`讀不到備份清單：${err.message}`)
+      })
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  const active = jobs?.some((j) => j.status === 'queued' || j.status === 'running') ?? false
+
+  useEffect(() => {
+    if (!active) return
+    const timer = window.setInterval(() => void load(), 3000)
+    return () => window.clearInterval(timer)
+  }, [active])
+
+  return (
+    <div className="card">
+      <div className="card-h">
+        <h2>資料備份</h2>
+        <span style={{ marginLeft: 'auto', fontSize: 12.5, color: 'var(--grey-2)' }}>保留最近 5 份</span>
+      </div>
+      <div className="card-b">
+        <Notice kind="info">
+          把資料庫所有資料表（JSON）與上傳過的檔案（圖片、報價附件、供應商檔案）打包成一個 zip。
+          按下「建立備份」後約一分鐘內開始產生，完成後即可下載；下載連結 15 分鐘內有效，過期再按一次就好，檔案不受影響。
+        </Notice>
+        <Notice kind="danger">
+          備份檔內含客戶個資（報價、聯絡表單）與帳號密碼雜湊，請存放在安全的地方，不要轉寄或上傳到公開空間。
+        </Notice>
+        <div className="btn-row" style={{ marginTop: 12 }}>
+          <button
+            className="btn btn-primary"
+            disabled={busy || active}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                const job = await api.createBackup()
+                setJobs((prev) => [job, ...(prev ?? [])])
+                toast('已開始產生備份，完成後會出現下載按鈕')
+              } catch (err) {
+                toast((err as Error).message)
+                void load()
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {active ? '備份產生中…' : busy ? '送出中…' : '建立備份'}
+          </button>
+        </div>
+      </div>
+      {!jobs ? (
+        <div className="empty">載入中…</div>
+      ) : jobs.length === 0 ? (
+        <div className="empty">還沒有備份。</div>
+      ) : (
+        <table className="list">
+          <thead>
+            <tr>
+              <th style={{ width: 150 }}>建立時間</th>
+              <th style={{ width: 90 }}>狀態</th>
+              <th>內容</th>
+              <th style={{ width: 100 }}>大小</th>
+              <th style={{ width: 120 }}>建立者</th>
+              <th style={{ width: 90 }} />
+            </tr>
+          </thead>
+          <tbody>
+            {jobs.map((j) => (
+              <tr key={j.id}>
+                <td>{fmtTaipei(j.createdAt)}</td>
+                <td>
+                  <Badge kind={BACKUP_STATUS[j.status][0]}>{BACKUP_STATUS[j.status][1]}</Badge>
+                </td>
+                <td>
+                  {j.status === 'done'
+                    ? `${j.tableCount} 張表 ${j.rowCount?.toLocaleString()} 筆、${j.fileCount?.toLocaleString()} 個檔案`
+                    : j.status === 'failed'
+                      ? <span style={{ color: 'var(--danger)' }}>{j.error ?? '產生失敗'}</span>
+                      : j.status === 'running' ? '正在打包，資料量大時需要幾分鐘…' : '等待開始（約一分鐘內）'}
+                </td>
+                <td>{fmtBytes(j.sizeBytes)}</td>
+                <td>{j.createdByName ?? '—'}</td>
+                <td>
+                  {j.status === 'done' && (
+                    <button
+                      className="btn btn-sm"
+                      disabled={downloading === j.id}
+                      onClick={async () => {
+                        setDownloading(j.id)
+                        try {
+                          await api.downloadBackup(j.id)
+                        } catch (err) {
+                          toast((err as Error).message)
+                        } finally {
+                          setDownloading('')
+                        }
+                      }}
+                    >
+                      {downloading === j.id ? '取得中…' : '下載'}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   )
 }
 

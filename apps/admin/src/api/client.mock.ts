@@ -5,7 +5,7 @@ import { ROLE_LABEL, ROLE_PERMISSIONS, type RoleCode } from '@/lib/permissions'
 import type {
   AdminAccount, AdminDraft, AdminPatch, AdminRole,
   Paged, SupplierAccountDetail, SupplierAccountDownloadLog, SupplierAccountDraft, SupplierAccountOption,
-  SupplierAccountPatch, SupplierAccountQuery, SupplierAccountRow, SupplierFileLog,
+  SupplierAccountPatch, SupplierAccountQuery, SupplierAccountRow, SupplierFileLog, BackupJob,
 } from './client.api'
 
 /**
@@ -499,4 +499,18 @@ export async function listSupplierDownloadLogs(_id: string, _page = 1, _pageSize
 /** 私有檔案沒有公開網址，展示模式也沒有實際檔案——走同一條錯誤處理。 */
 export async function downloadSupplierFile(_id: string): Promise<void> {
   throw new Error('展示模式沒有實際檔案，正式上線後才能從後台下載。')
+}
+
+/** 資料備份：展示模式沒有資料庫可備份，清單永遠是空的，按下去直接說明。 */
+export async function listBackups(): Promise<BackupJob[]> {
+  await delay()
+  return []
+}
+
+export async function createBackup(): Promise<BackupJob> {
+  throw new Error('展示模式沒有資料庫可備份，正式上線後才能使用。')
+}
+
+export async function downloadBackup(_id: string): Promise<void> {
+  throw new Error('展示模式沒有備份檔案。')
 }

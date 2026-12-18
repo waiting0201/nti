@@ -37,6 +37,11 @@ export const importRedirectsCsv      = impl.importRedirectsCsv
 export const getPageTexts   = impl.getPageTexts
 export const savePageTexts  = impl.savePageTexts
 
+// 21 setting：資料備份
+export const listBackups    = impl.listBackups
+export const createBackup   = impl.createBackup
+export const downloadBackup = impl.downloadBackup
+
 // 23 admin：帳號與角色不走泛用的 list/create/save（形狀不同，見 client.api.ts）
 export const listAdmins   = impl.listAdmins
 export const listRoles    = impl.listRoles
@@ -61,7 +66,7 @@ export type {
   Paged, SupplierAccountDetail, SupplierAccountDownloadLog, SupplierAccountDraft, SupplierAccountFile,
   SupplierAccountOption, SupplierAccountPatch, SupplierAccountQuery, SupplierAccountRow, SupplierFileLog,
 } from './client.api'
-export type { AdminAccount, AdminDraft, AdminPatch, AdminRole } from './client.api'
+export type { AdminAccount, AdminDraft, AdminPatch, AdminRole, BackupJob } from './client.api'
 
 /** 目前是不是接著真的 API（畫面上要顯示「示範資料」提示時用得到）。 */
 export const isLive = hasApi

@@ -759,6 +759,27 @@ paths:
         '200': { $ref: '#/components/responses/Ok' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /admin/setting/backup:
+    get: { tags: [後台其他單元], summary: '資料備份清單與狀態（setting.edit）。新的在前，最多保留 5 份', security: [{ AdminAuth: [] }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
+    post:
+      tags: [後台其他單元]
+      summary: 建立資料備份（setting.edit）
+      description: |
+        只負責排隊，回傳 queued 狀態的工作；BackupFunction（每分鐘的 Timer）撿起來產生 zip。
+        zip＝每張表一個 JSON（全欄位，含個資與密碼雜湊）＋ media／quote-attachments／supplier-files 三個容器的檔案＋manifest.json。
+        已有 queued／running 的工作時回 409。
+      security: [{ AdminAuth: [] }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  /admin/setting/backup/{id}/link:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: '^[0-9a-f]{32}$' } }]
+    get:
+      tags: [後台其他單元]
+      summary: 取得備份下載連結（setting.edit）
+      description: 回 `{ url, expiresAt }`：15 分鐘的唯讀 SAS，瀏覽器直接從 Blob 下載。只有 done 的工作有連結，其餘 404。
+      security: [{ AdminAuth: [] }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+
   /admin/category:
     get:  { tags: [後台其他單元], summary: '分類清單（category.view）', security: [{ AdminAuth: [] }], parameters: [{ name: type, in: query, schema: { $ref: '#/components/schemas/CategoryType' } }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
     post: { tags: [後台其他單元], summary: '新增分類（category.edit）', security: [{ AdminAuth: [] }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CategoryUpsert' } } } }, responses: { '200': { $ref: '#/components/responses/Ok' }, '409': { $ref: '#/components/responses/Conflict' } } }

@@ -1,6 +1,8 @@
 using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Blobs.Specialized;
+using Azure.Storage.Sas;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -83,5 +85,67 @@ public sealed class BlobStorageService : IBlobStorageService
                 container, relativePath, ex.Status, ex.ErrorCode);
             throw;
         }
+    }
+
+    public async Task<Stream> OpenWriteAsync(string container, string relativePath, string contentType)
+    {
+        var client = _client.GetBlobContainerClient(container);
+        await client.CreateIfNotExistsAsync(PublicAccessType.None);
+
+        return await client.GetBlockBlobClient(relativePath).OpenWriteAsync(overwrite: true, new BlockBlobOpenWriteOptions
+        {
+            HttpHeaders = new BlobHttpHeaders { ContentType = contentType },
+            // 預設 4MB 一個區塊；Block Blob 最多 50,000 個區塊，4MB 已可到 195GB，不必調大吃記憶體
+        });
+    }
+
+    public async Task WriteTextAsync(string container, string relativePath, string text, string contentType)
+    {
+        var client = _client.GetBlobContainerClient(container);
+        await client.CreateIfNotExistsAsync(PublicAccessType.None);
+
+        await client.GetBlobClient(relativePath).UploadAsync(BinaryData.FromString(text), new BlobUploadOptions
+        {
+            HttpHeaders = new BlobHttpHeaders { ContentType = contentType },
+        });
+    }
+
+    public async Task<string?> ReadTextAsync(string container, string relativePath)
+    {
+        try
+        {
+            var result = await _client.GetBlobContainerClient(container).GetBlobClient(relativePath).DownloadContentAsync();
+            return result.Value.Content.ToString();
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            return null;
+        }
+    }
+
+    public Uri GetReadSasUri(string container, string relativePath, TimeSpan lifetime, string downloadName)
+    {
+        var blob = _client.GetBlobContainerClient(container).GetBlobClient(relativePath);
+
+        // 用 Managed Identity 或 SAS 建的連線字串沒有帳戶金鑰，簽不出 SAS。
+        // 這裡直接講清楚，而不是讓 SDK 丟一個看不出原因的 ArgumentNullException
+        if (!blob.CanGenerateSasUri)
+            throw new InvalidOperationException(
+                "BlobStorageConnection 沒有帳戶金鑰（AccountKey），無法簽發備份下載連結。");
+
+        var sas = new BlobSasBuilder(BlobSasPermissions.Read, DateTimeOffset.UtcNow.Add(lifetime))
+        {
+            BlobContainerName  = container,
+            BlobName           = relativePath,
+            Resource           = "b",
+            // 時鐘偏差：開始時間往前抓幾分鐘，否則簽完立刻用偶爾會被判「尚未生效」
+            StartsOn           = DateTimeOffset.UtcNow.AddMinutes(-5),
+            // 正式只允許 https；本機 Azurite 是 http，不放寬的話本機簽出來的連結用不了
+            Protocol           = blob.Uri.Scheme == Uri.UriSchemeHttps ? SasProtocol.Https : SasProtocol.HttpsAndHttp,
+            ContentDisposition = $"attachment; filename=\"{downloadName}\"",
+            ContentType        = "application/zip",
+        };
+
+        return blob.GenerateSasUri(sas);
     }
 }

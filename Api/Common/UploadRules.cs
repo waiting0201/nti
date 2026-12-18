@@ -137,6 +137,12 @@ public static class UploadRules
         /// 公開的 <c>/files/media</c> 代理只開 <see cref="Media"/>，碰不到這裡。
         /// </summary>
         public const string SupplierFiles = "supplier-files";
+
+        /// <summary>
+        /// 資料備份 zip 與工作狀態檔（單元 21，2026-12-18）。內含客戶個資與密碼雜湊：
+        /// 只能由超管經 <c>GET /admin/backup/{id}/link</c> 取得 15 分鐘的 SAS 連結，沒有任何代理路由碰得到。
+        /// </summary>
+        public const string Backups = "backups";
     }
 
     /// <summary>後台文件上傳要放進哪個容器：供應商下載檔另放私有容器，其餘都是 media。</summary>

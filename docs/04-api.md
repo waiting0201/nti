@@ -155,7 +155,7 @@
   | `/admin/home-banner`、`/admin/solution`、`/admin/project`、`/admin/news`、`/admin/vlog`、`/admin/faq`、`/admin/trend`、`/admin/certification`、`/admin/client`、`/admin/facility`、`/admin/job`、`/admin/supplier-notice`、`/admin/supplier-spec`、`/admin/supplier-download` | 01–14 內容 | 同路徑名 |
   | `/admin/page`、`/admin/redirect` | 15、16 | `page.*`、`redirect.*`（`GET /admin/page/{pageKey}/texts` 為 `page.view`、`PUT` 為 `page.edit`；只接受開放的頁面，其餘 400） |
   | `/admin/quote`、`/admin/contact` | 17、18（檢視／改狀態／匯出） | `quote.*`、`contact.*` |
-  | `/admin/setting`、`/admin/category` | 21、22 | `setting.*`、`category.*` |
+  | `/admin/setting`、`/admin/category` | 21、22 | `setting.*`、`category.*`（資料備份 `GET`／`POST /admin/setting/backup`、`GET /admin/setting/backup/{id}/link` 一律 `setting.edit`） |
   | `/admin/admin`、`/admin/audit/emails` | 23 管理員與角色、24 信件紀錄 | `admin.*`、`audit.*` |
 | `/admin/supplier-account`（§3.5） | 26 供應商帳號 | `supplier-account.*` |
 
@@ -257,3 +257,4 @@
 | 2026-12-11 | Tim（Claude Code） | §3.2：`POST /quotes` 的 `phone` 改必填（客戶會議），缺少時回 `VALIDATION_REQUIRED`；`/contacts` 維持選填 |
 | 2026-12-18 | Tim（Claude Code） | 新增 §3.5 供應商專區登入制（規格，尚未實作）：`nti-supplier` audience、`POST /auth/supplier/login`、下載只回本帳號與共用的檔案、`/supplier/downloads/{id}/url` 換 5 分鐘 SAS 並記錄下載（取代 `/hit`）；`/site-settings` 加 `supplierAreaEnabled`（後台開關）；後台 `/admin/supplier-account` |
 | 2026-12-18 | Tim（Claude Code） | §3.5 實作：下載改由 API 代理（`GET /supplier/downloads/{id}/file`，不用 SAS）、新增 `GET /supplier/me`；開關沿用 `/site-settings` 的 `supplier.enabled` 列；單元 14 附屬端點 `accounts`／`{id}/file`／`{id}/logs`（`supplier-download.view`）；`POST /supplier/downloads/{id}/hit` 移除 |
+| 2026-12-18 | Tim（Claude Code） | §3.4 新增資料備份三支端點（`setting.edit`）：`POST /admin/setting/backup` 排隊（已有進行中的回 409 `CONFLICT_STATE`）、`GET /admin/setting/backup` 清單與狀態、`GET /admin/setting/backup/{id}/link` 回 15 分鐘 SAS 下載網址 |

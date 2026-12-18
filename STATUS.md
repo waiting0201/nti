@@ -210,6 +210,18 @@ mockup 內容（現況部署），設了就改吃 CMS。
 - 沒接 API 時清單頁照舊是 mockup 的五段（`verify:markup` 不受影響），詳細頁 404
 - ⚠ 5 筆的網址代稱、SEO 標題／搜尋摘要是我方初稿，待客戶校閱
 
+### 🟡 後台資料備份（2026-12-18，本機驗證完成，尚未部署）
+
+21 網站設定底部加「資料備份」：資料庫所有資料表轉成 JSON，加上 `media`／`quote-attachments`／`supplier-files`
+三個容器的檔案，打包成一個 zip。只有超管能用（沿用 `setting.edit`，種子裡本來就只給超管）。
+
+- 按鈕只負責排隊；`BackupFunction`（每分鐘 Timer）撿起來串流寫進私有容器 `backups`，不受 HTTP 230 秒的限制
+- 下載方式是向 API 要一條 15 分鐘的 SAS 連結，瀏覽器直接從 Blob 下載。連結過期不影響檔案，再按一次即可
+- 只保留最近 5 份；zip 內附 `manifest.json`（最新 MigrationId、每張表筆數、每個容器的檔案數）。**只做匯出，不做還原**
+- 本機驗證（獨立的測試資料庫）：58 張表的筆數與資料庫一致、圖片已收進 zip、重複按回 409、未登入回 401、竄改 SAS 回 403、第 6 份建好後最舊那份被刪
+- ⚠ **部署前要確認**：正式的 `BlobStorageConnection` 必須帶 AccountKey 才能簽 SAS（沒帶時下載會回 500 並寫明原因）；建議在 `stntiprod` 加 lifecycle 規則（`backups/` 30 天後刪除）當作第二道
+- 為什麼不用 QueueTrigger：佇列擴充套件會把需要 .NET 10 `Microsoft.Extensions.Options` 的 SDK 拉進 host，Core Tools 4.8.0 起不來（5.4.0～5.5.6 全部試過）
+
 ### 🟡 客戶會議修改需求（2026-12-11，《NTI 官網修改需求｜2026.12.11 會議》8 項＋資訊同仁 4 題）
 
 回覆文件：`reference/output/NTI_20261211會議需求回覆.pdf`（只留資訊同仁 4 題；字級表、最新消息與供應商登入的評估在 `cd90f66` 的版本）。8 項皆已於 2026-12-11 部署，線上確認過。

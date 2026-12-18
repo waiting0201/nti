@@ -70,6 +70,7 @@ public sealed partial class AppRouter(
     AdminTagHandler              adminTags,
     AdminFormHandler             adminForms,
     AdminSettingHandler          adminSettings,
+    AdminBackupHandler           adminBackups,
     AdminCategoryHandler         adminCategories,
     AdminAccountHandler          adminAccounts,
     AdminAuditHandler            adminAudits,

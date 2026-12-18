@@ -90,6 +90,9 @@ var host = new HostBuilder()
         services.AddScoped<MediaReferenceScanner>();
         services.AddScoped<IMediaCleaner, MediaCleaner>();
 
+        // 資料備份（21 setting）：HTTP 端排隊、BackupFunction 從佇列接手
+        services.AddScoped<BackupService>();
+
         // ── Dapper 讀取服務（一單元一支，Scoped：依賴 IDbConnection）────────
         services.AddScoped<ICategoryReadService, CategoryReadService>();
         services.AddScoped<ISiteSettingReadService, SiteSettingReadService>();
@@ -157,6 +160,7 @@ var host = new HostBuilder()
         services.AddScoped<AdminTagHandler>();
         services.AddScoped<AdminFormHandler>();
         services.AddScoped<AdminSettingHandler>();
+        services.AddScoped<AdminBackupHandler>();
         services.AddScoped<AdminCategoryHandler>();
         services.AddScoped<AdminAccountHandler>();
         services.AddScoped<AdminAuditHandler>();

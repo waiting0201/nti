@@ -75,6 +75,10 @@ public sealed partial class AppRouter
             ("POST",           ["admin", "setting", "upload"]) => PermissionCodes.SettingEdit,
             ("GET",            ["admin", "setting"])           => PermissionCodes.SettingView,
             ("PUT" or "PATCH", ["admin", "setting"])           => PermissionCodes.SettingEdit,
+            // 資料備份：zip 內含客戶個資與密碼雜湊；setting.edit 種子裡只有超管有，連清單都不給其他角色看
+            ("GET",            ["admin", "setting", "backup"])            => PermissionCodes.SettingEdit,
+            ("POST",           ["admin", "setting", "backup"])            => PermissionCodes.SettingEdit,
+            ("GET",            ["admin", "setting", "backup", _, "link"]) => PermissionCodes.SettingEdit,
 
             // ── 25 tag（消息標籤）─────────────────────────────────────────
             ("GET",            ["admin", "tag", ..]) => PermissionCodes.TagView,
@@ -208,6 +212,9 @@ public sealed partial class AppRouter
 
             // ── 21 setting ───────────────────────────────────────────────
             ("POST",           ["admin", "setting", "upload"]) => await adminMedia.UploadAsync(req, "setting"),
+            ("GET",            ["admin", "setting", "backup"]) => await adminBackups.GetListAsync(req),
+            ("POST",           ["admin", "setting", "backup"]) => await adminBackups.CreateAsync(req),
+            ("GET",            ["admin", "setting", "backup", var bkId, "link"]) => await adminBackups.GetLinkAsync(req, bkId),
             ("GET",            ["admin", "setting"]) => await adminSettings.GetListAsync(req),
             ("PUT" or "PATCH", ["admin", "setting"]) => await adminSettings.UpdateAsync(req),
 

@@ -210,6 +210,15 @@ az functionapp cors add -g $RG -n $APP \
   --allowed-origins https://gray-river-0a6ae341e.5.azurestaticapps.net
 ```
 
+**資料備份**（21 網站設定，2026-12-18）：
+
+- `BlobStorageConnection` **必須是帶 AccountKey 的連線字串**——下載連結是用帳戶金鑰簽的 SAS。改用 Managed Identity 時要改成 user delegation SAS，否則「下載」會回 500（log 寫明原因）。
+- 私有容器 `backups` 由程式在第一次備份時建立，不用手動開。zip 內含個資與密碼雜湊，**不要**設成公開存取。
+- 建議在 `stntiprod` 加 lifecycle 規則：前綴 `backups/` 30 天後刪除（程式只保留 5 份，這是第二道）：
+  `az storage account management-policy create -g NTIUS --account-name stntiprod --policy @policy.json`
+  （若已有其他規則，用 `show` 取出後合併再寫回，`create` 會整份覆蓋）。
+- 執行者是 `BackupFunction`（每分鐘的 Timer，排程寫死在程式裡，不需要 app setting）；`host.json` 的 `functionTimeout` 設 1 小時。
+
 **第一位超級管理員**（docs/10 §7.4）：把 `BOOTSTRAP_SUPERADMIN=true` 與
 `BOOTSTRAP_SUPERADMIN_USERNAME`（登入帳號，不限定 email 格式）／`_PASSWORD` 設上去
 （`_EMAIL` 是選填的通知信箱），重啟一次 Function App，
@@ -343,6 +352,6 @@ az functionapp config appsettings delete -g NTIUS -n func-nti-prod \
 | 2026-09-10 | Tim（Claude Code） | **把存檔後即時重生真的打開**：正式環境補上 SWA 的 `REVALIDATE_SECRET` 與 Functions 的 `Revalidate__Url`／`Revalidate__Secret`。前一天加的機制兩邊都沒有設定值，`/api/revalidate` 一直回 404，前台只剩 300 秒的 ISR 計時器（而且是 stale-while-revalidate，到期後的第一個訪客拿到的仍是舊頁）——症狀就是「後台改了前台不會變」 |
 | 2026-09-11 | Tim（Claude Code） | **拿掉前台的 CMS 快取**：`lib/api.ts` 改 `cache: 'no-store'`、API 的 `Cache-Control` 一律 `no-store`，`/api/revalidate` 與 `FrontendRevalidator` 移除。目標是「後台存檔、前台重整就是新的」，而 webhook 作廢補不起最後一哩——ISR 快取每個執行個體各自持有，SWA 擴出第二台之後只清得到其中一台。正式環境的 `REVALIDATE_SECRET`／`Revalidate__Url`／`Revalidate__Secret` 成為孤兒設定，建議刪除。代價：每個訪客的每一頁都會進 API 與 Azure SQL Basic |
 | 2026-09-16 | Tim（Claude Code） | §7.3 補上 `ALLOW_AI_TRAINING`（沒設＝放行 AI 訓練爬蟲，設 0 則擋），並接進 `web.yml` 的 build env |
+| 2026-12-18 | Tim（Claude Code） | §7.4 補「資料備份」的部署前提：`BlobStorageConnection` 必須帶 AccountKey（簽 SAS 用）、私有容器 `backups` 由程式自動建立、建議 lifecycle 規則 30 天、`host.json` 的 `functionTimeout` 改 1 小時 |
 
-*最後更新：2026-09-16*
-
+*最後更新：2026-12-18*

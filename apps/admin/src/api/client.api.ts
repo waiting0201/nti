@@ -591,3 +591,46 @@ export async function downloadSupplierFile(id: string): Promise<void> {
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }
 }
+
+// ── 21 setting：資料備份（2026-12-18）─────────────────────────────────────
+/**
+ * 一份備份工作。後端每分鐘撿一次 queued 的工作來跑，所以按下去到開始之間最多約一分鐘。
+ * 權限沿用 `setting.edit`（種子裡只有超管有）。
+ */
+export type BackupJob = {
+  id: string
+  status: 'queued' | 'running' | 'done' | 'failed'
+  createdAt: string
+  startedAt?: string | null
+  finishedAt?: string | null
+  createdByName?: string | null
+  sizeBytes?: number | null
+  tableCount?: number | null
+  rowCount?: number | null
+  fileCount?: number | null
+  error?: string | null
+}
+
+export function listBackups(): Promise<BackupJob[]> {
+  return api.get<BackupJob[]>('/admin/setting/backup')
+}
+
+export function createBackup(): Promise<BackupJob> {
+  return api.post<BackupJob>('/admin/setting/backup')
+}
+
+/**
+ * 下載一份完成的備份。
+ *
+ * **不走 `saveAs`**：zip 可能有數百 MB，用 fetch 收要先整包放進瀏覽器記憶體，
+ * 經 Function 代理也會撞 HTTP 的時間上限。這裡改向後端要一條 15 分鐘的 SAS 連結，
+ * 讓瀏覽器直接從 Blob 下載（`Content-Disposition: attachment`，頁面不會離開）。
+ * 連結過期不影響檔案本身，再按一次就會簽一條新的。
+ */
+export async function downloadBackup(id: string): Promise<void> {
+  const { url } = await api.get<{ url: string; expiresAt: string }>(`/admin/setting/backup/${id}/link`)
+  const a = document.createElement('a')
+  a.href = url
+  a.rel = 'noopener'
+  a.click()
+}
