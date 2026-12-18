@@ -214,7 +214,7 @@ az functionapp cors add -g $RG -n $APP \
 
 - `BlobStorageConnection` **必須是帶 AccountKey 的連線字串**——下載連結是用帳戶金鑰簽的 SAS。改用 Managed Identity 時要改成 user delegation SAS，否則「下載」會回 500（log 寫明原因）。
 - 私有容器 `backups` 由程式在第一次備份時建立，不用手動開。zip 內含個資與密碼雜湊，**不要**設成公開存取。
-- 建議在 `stntiprod` 加 lifecycle 規則：前綴 `backups/` 30 天後刪除（程式只保留 5 份，這是第二道）：
+- ✅ `stntiprod` 已設 lifecycle 規則 `delete-old-backups`（2026-12-18）：前綴 `backups/`、最後修改超過 30 天就刪除（程式只保留 5 份，這是第二道）。重建時的指令：
   `az storage account management-policy create -g NTIUS --account-name stntiprod --policy @policy.json`
   （若已有其他規則，用 `show` 取出後合併再寫回，`create` 會整份覆蓋）。
 - 執行者是 `BackupFunction`（每分鐘的 Timer，排程寫死在程式裡，不需要 app setting）；`host.json` 的 `functionTimeout` 設 1 小時。
