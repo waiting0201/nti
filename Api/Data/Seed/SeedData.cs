@@ -31,7 +31,7 @@ internal static class SeedData
     ];
 
     /// <summary>
-    /// 權限矩陣 173 列（docs/09 §6 ＝ db/seed/110_role_permission.sql
+    /// 權限矩陣 176 列（docs/09 §6 ＝ db/seed/110_role_permission.sql
 
     /// ＝ apps/admin/src/lib/permissions.ts）。
     /// <para>
@@ -61,6 +61,8 @@ internal static class SeedData
             "setting.edit", "tag.view", "tag.edit", "tag.delete",
             "category.view", "category.edit", "category.delete", "admin.view", "admin.edit",
             "admin.delete", "audit.view", "audit.resend",
+            // 26 供應商帳號（2026-12-18）：管帳密，與 23 同級，暫定只給超管（docs/09 §6）
+            "supplier-account.view", "supplier-account.edit", "supplier-account.delete",
         ],
         [2] =   // Editor
         [
@@ -83,7 +85,7 @@ internal static class SeedData
         [3] = ["view"],
     };
 
-    private const int ExpectedRolePermissionRows = 173;   // db/verify/verify.sql 的斷言
+    private const int ExpectedRolePermissionRows = 176;   // db/verify/verify.sql 的斷言
 
     // ⚠ 這個宣告必須排在上面三個 static 欄位之後：static 欄位是照「文字順序」初始化的，
     //   放前面的話 BuildRolePermissions() 會拿到 null 的 ContentUnits／ExplicitGrants。
@@ -262,7 +264,7 @@ internal static class SeedData
     ];
 
     /// <summary>
-    /// 固定 15 個設定 key（db/seed/130_site_setting.sql）。值留白由客戶在後台填。
+    /// 固定 16 個設定 key（db/seed/130_site_setting.sql）。值留白由客戶在後台填。
     /// </summary>
     public static readonly SiteSetting[] SiteSettings =
     [
@@ -282,6 +284,8 @@ internal static class SeedData
         new() { SettingKey = "company.fax", GroupName = "Company", ValueType = "text", IsLocalized = false, SortOrder = 50 },
         new() { SettingKey = "company.email", GroupName = "Company", ValueType = "email", IsLocalized = false, SortOrder = 60 },
         new() { SettingKey = "company.map_embed", GroupName = "Company", ValueType = "url", IsLocalized = false, SortOrder = 70 },
+        // 供應商專區開關（2026-12-18）：值 'true' 才算開；NULL／其他一律當關閉
+        new() { SettingKey = "supplier.enabled", GroupName = "Supplier", ValueType = "bool", IsLocalized = false, SortOrder = 10 },
     ];
 
     /// <summary>

@@ -45,6 +45,22 @@ export const updateAdmin  = impl.updateAdmin
 export const deleteAdmin  = impl.deleteAdmin
 export const setAdminPassword = impl.setAdminPassword
 
+// 26 supplier-account 與 14 下載專區的附屬端點（私有檔案下載、下載紀錄、對象下拉）
+export const listSupplierAccounts          = impl.listSupplierAccounts
+export const getSupplierAccount            = impl.getSupplierAccount
+export const createSupplierAccount         = impl.createSupplierAccount
+export const updateSupplierAccount         = impl.updateSupplierAccount
+export const setSupplierAccountPassword    = impl.setSupplierAccountPassword
+export const deleteSupplierAccount         = impl.deleteSupplierAccount
+export const listSupplierAccountDownloads  = impl.listSupplierAccountDownloads
+export const getSupplierAccountOptions     = impl.getSupplierAccountOptions
+export const listSupplierDownloadLogs      = impl.listSupplierDownloadLogs
+export const downloadSupplierFile          = impl.downloadSupplierFile
+
+export type {
+  Paged, SupplierAccountDetail, SupplierAccountDownloadLog, SupplierAccountDraft, SupplierAccountFile,
+  SupplierAccountOption, SupplierAccountPatch, SupplierAccountQuery, SupplierAccountRow, SupplierFileLog,
+} from './client.api'
 export type { AdminAccount, AdminDraft, AdminPatch, AdminRole } from './client.api'
 
 /** 目前是不是接著真的 API（畫面上要顯示「示範資料」提示時用得到）。 */

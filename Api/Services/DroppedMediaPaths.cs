@@ -13,19 +13,29 @@ namespace Nti.Api.Services;
 /// </summary>
 public sealed class DroppedMediaPaths
 {
-    private readonly HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<(string Container, string Path)> paths = new(new KeyComparer());
 
-    public void Add(string path)
+    /// <param name="container">檔案所在容器。預設 <c>media</c>；供應商下載檔在 <c>supplier-files</c>（2026-12-18）。</param>
+    public void Add(string path, string container = UploadRules.Containers.Media)
     {
         var normalized = MediaPaths.Normalize(path);
-        if (normalized.Length > 0) paths.Add(normalized);
+        if (normalized.Length > 0) paths.Add((container, normalized));
     }
 
     /// <summary>取走並清空。同一個請求存兩次檔時，第二次不該再看到第一次的清單。</summary>
-    public IReadOnlyCollection<string> Drain()
+    public IReadOnlyCollection<(string Container, string Path)> Drain()
     {
         var taken = paths.ToArray();
         paths.Clear();
         return taken;
+    }
+
+    private sealed class KeyComparer : IEqualityComparer<(string Container, string Path)>
+    {
+        public bool Equals((string Container, string Path) a, (string Container, string Path) b) =>
+            a.Container == b.Container && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode((string Container, string Path) key) =>
+            HashCode.Combine(key.Container, StringComparer.OrdinalIgnoreCase.GetHashCode(key.Path));
     }
 }

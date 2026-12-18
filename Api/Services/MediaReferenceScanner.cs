@@ -57,7 +57,8 @@ public sealed class MediaReferenceScanner(AppDbContext db)
         AddRange(await db.ClientLogo.Select(x => x.LogoPath).ToListAsync(ct));
         AddRange(await db.FacilityItem.Select(x => x.ImagePath).ToListAsync(ct));
         AddRange(await db.SupplierNotice.Select(x => x.AttachmentPath).ToListAsync(ct));
-        AddRange(await db.SupplierDownload.Select(x => x.FilePath).ToListAsync(ct));
+        // SupplierDownload.FilePath 不在這裡：2026-12-18 起供應商下載檔在私有容器 supplier-files，
+        // 見 CollectSupplierFilePathsAsync。留在這份清單會讓 media 裡同名路徑被誤判為「仍在使用」
         AddRange(await db.Page.Select(x => x.OgImagePath).ToListAsync(ct));
         AddRange(await db.Page.Select(x => x.BannerImagePath).ToListAsync(ct));
         AddRange(await db.Page.Select(x => x.MidBanner1ImagePath).ToListAsync(ct));
@@ -77,6 +78,15 @@ public sealed class MediaReferenceScanner(AppDbContext db)
         AddHtml(await db.SupplierNoticeI18n.Select(x => x.BodyHtml).ToListAsync(ct));
         AddHtml(await db.PageI18n.Select(x => x.BodyHtml).ToListAsync(ct));
 
+        return paths;
+    }
+
+    /// <summary>供應商下載檔（<c>supplier-files</c> 容器）目前被引用的路徑。只有單元 14 一個來源。</summary>
+    public async Task<HashSet<string>> CollectSupplierFilePathsAsync(CancellationToken ct = default)
+    {
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var value in await db.SupplierDownload.Select(x => x.FilePath).ToListAsync(ct))
+            if (!string.IsNullOrWhiteSpace(value)) paths.Add(MediaPaths.Normalize(value));
         return paths;
     }
 }

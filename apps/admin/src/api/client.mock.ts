@@ -2,7 +2,11 @@ import type { ListQuery, ListResult, PageTextRow, Row } from './types'
 import { SEED } from './seed.generated'
 import { MANUAL_SEED, SETTING_VALUES } from './seed.manual'
 import { ROLE_LABEL, ROLE_PERMISSIONS, type RoleCode } from '@/lib/permissions'
-import type { AdminAccount, AdminDraft, AdminPatch, AdminRole } from './client.api'
+import type {
+  AdminAccount, AdminDraft, AdminPatch, AdminRole,
+  Paged, SupplierAccountDetail, SupplierAccountDownloadLog, SupplierAccountDraft, SupplierAccountOption,
+  SupplierAccountPatch, SupplierAccountQuery, SupplierAccountRow, SupplierFileLog,
+} from './client.api'
 
 /**
  * 後台資料存取層。
@@ -100,6 +104,10 @@ function table(unit: string): Row[] {
 function matches(row: Row, q: ListQuery): boolean {
   if (row.isDeleted) return false
   if (q.categoryId && row.categoryId !== q.categoryId) return false
+  if (q.supplierAccountId) {
+    const target = row.supplierAccountId
+    if (q.supplierAccountId === 'shared' ? target != null : String(target ?? '') !== q.supplierAccountId) return false
+  }
   if (q.status && q.status !== 'all') {
     if (q.status === 'published' && !row.isPublished) return false
     if (q.status === 'draft' && row.isPublished) return false
@@ -361,4 +369,134 @@ export async function deleteAdmin(id: string): Promise<void> {
   // 與真 API 一致：管理員是真刪，不是軟刪——軟刪會讓帳號名被永久佔住
   rows.splice(i, 1)
   persist()
+}
+
+// ── 26 supplier-account：供應商帳號 ───────────────────────────────────────
+/**
+ * 與 `client.api.ts` 同一組簽章。示範模式不存密碼；專屬檔案與下載次數直接由
+ * 14 下載專區的種子推算，下載紀錄一律是空的（沒有真的下載行為）。
+ */
+const accountTable = () => table('supplierAccount')
+
+function ownFiles(accountId: string): Row[] {
+  return table('supplier-download').filter((r) => !r.isDeleted && r.supplierAccountId != null && String(r.supplierAccountId) === accountId)
+}
+
+function toSupplierRow(r: Row): SupplierAccountRow {
+  const files = ownFiles(r.id)
+  return {
+    id: r.id,
+    username: String(r.username ?? ''),
+    companyName: String(r.companyName ?? ''),
+    contactName: (r.contactName as string | undefined) || null,
+    email: (r.email as string | undefined) || null,
+    isActive: r.isActive !== false,
+    lastLoginAt: (r.lastLoginAt as string | undefined) ?? null,
+    fileCount: files.length,
+    downloadCount: files.reduce((n, f) => n + Number(f.downloadCount ?? 0), 0),
+    lastDownloadAt: null,
+  }
+}
+
+export async function listSupplierAccounts(q: SupplierAccountQuery = {}): Promise<Paged<SupplierAccountRow>> {
+  await delay()
+  const k = (q.keyword ?? '').trim().toLowerCase()
+  const all = accountTable()
+    .filter((r) => !k || JSON.stringify(r).toLowerCase().includes(k))
+    .filter((r) => !q.status || (q.status === 'active') === (r.isActive !== false))
+    .map(toSupplierRow)
+  const page = q.page ?? 1
+  const size = q.pageSize ?? 20
+  return { items: all.slice((page - 1) * size, page * size), total: all.length }
+}
+
+export async function getSupplierAccount(id: string): Promise<SupplierAccountDetail | undefined> {
+  await delay()
+  const r = accountTable().find((x) => x.id === id)
+  if (!r) return undefined
+  const { fileCount: _f, downloadCount: _d, lastDownloadAt: _l, ...base } = toSupplierRow(r)
+  return {
+    ...base,
+    note: (r.note as string | undefined) || null,
+    files: ownFiles(id).map((f) => ({
+      id: f.id,
+      name: String(f.i18n?.zh?.displayName ?? f.id),
+      fileExt: String(f.fileMeta ?? '').split(/[｜·]/)[0].trim(),
+      fileSizeBytes: 0,
+      downloadCount: Number(f.downloadCount ?? 0),
+      isPublished: f.isPublished === true,
+    })),
+  }
+}
+
+export async function createSupplierAccount(draft: SupplierAccountDraft): Promise<{ id: string }> {
+  await delay()
+  const rows = accountTable()
+  if (rows.some((r) => String(r.username).toLowerCase() === draft.username.toLowerCase())) throw new Error('此帳號已存在。')
+  const id = String(Date.now())
+  rows.push({
+    id,
+    username: draft.username,
+    companyName: draft.companyName,
+    contactName: draft.contactName || undefined,
+    email: draft.email || undefined,
+    note: draft.note || undefined,
+    isActive: draft.isActive,
+    lastLoginAt: null,
+  })
+  persist()
+  return { id }
+}
+
+export async function updateSupplierAccount(id: string, patch: SupplierAccountPatch): Promise<void> {
+  await delay()
+  const row = accountTable().find((r) => r.id === id)
+  if (!row) throw new Error('查無此帳號。')
+  if (patch.companyName !== undefined) row.companyName = patch.companyName
+  if (patch.contactName !== undefined) row.contactName = patch.contactName || undefined
+  if (patch.email !== undefined) row.email = patch.email || undefined
+  if (patch.note !== undefined) row.note = patch.note || undefined
+  if (patch.isActive !== undefined) row.isActive = patch.isActive
+  persist()
+}
+
+export async function setSupplierAccountPassword(id: string, _password: string): Promise<void> {
+  await delay()
+  if (!accountTable().some((r) => r.id === id)) throw new Error('查無此帳號。')
+}
+
+export async function deleteSupplierAccount(id: string): Promise<void> {
+  await delay()
+  const rows = accountTable()
+  const i = rows.findIndex((r) => r.id === id)
+  if (i < 0) throw new Error('查無此帳號。')
+  // 與後端一致：還有專屬檔案就擋下，訊息寫明怎麼處理
+  if (ownFiles(id).length > 0) throw new Error('這個帳號底下還有專屬檔案，請先刪除檔案，或把檔案的對象改成「全部供應商共用」。')
+  rows.splice(i, 1)
+  persist()
+}
+
+export async function listSupplierAccountDownloads(_id: string, _page = 1, _pageSize = 10): Promise<Paged<SupplierAccountDownloadLog>> {
+  await delay()
+  return { items: [], total: 0 }
+}
+
+export async function getSupplierAccountOptions(): Promise<SupplierAccountOption[]> {
+  await delay()
+  return accountTable().map((r) => ({
+    id: r.id,
+    companyName: String(r.companyName ?? ''),
+    username: String(r.username ?? ''),
+    isActive: r.isActive !== false,
+  }))
+}
+
+export async function listSupplierDownloadLogs(_id: string, _page = 1, _pageSize = 10): Promise<Paged<SupplierFileLog>> {
+  await delay()
+  return { items: [], total: 0 }
+}
+
+/** 私有檔案沒有公開網址，展示模式也沒有實際檔案——走同一條錯誤處理。 */
+export async function downloadSupplierFile(_id: string): Promise<void> {
+  throw new Error('展示模式沒有實際檔案，正式上線後才能從後台下載。')
 }

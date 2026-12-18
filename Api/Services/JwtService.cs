@@ -22,6 +22,8 @@ public sealed class JwtService : IJwtService
     private readonly string _issuer;
     private readonly string _audienceAdmin;
     private readonly int    _expiryMinutesAdmin;
+    private readonly string _audienceSupplier;
+    private readonly int    _expiryMinutesSupplier;
     private readonly SymmetricSecurityKey _key;
 
     private readonly JwtSecurityTokenHandler _handler = new()
@@ -37,6 +39,9 @@ public sealed class JwtService : IJwtService
         _issuer             = config["Jwt:Issuer"]        ?? "nti-api";
         _audienceAdmin      = config["Jwt:AudienceAdmin"] ?? TokenAudiences.Admin;
         _expiryMinutesAdmin = int.TryParse(config["Jwt:ExpiryMinutes"], out var a) ? a : 60;
+        _audienceSupplier      = config["Jwt:AudienceSupplier"] ?? TokenAudiences.Supplier;
+        // 供應商一次登入多半是看幾份文件就走，8 小時足夠；停用與重設密碼靠 TokenVersion 即時生效，不靠短效期
+        _expiryMinutesSupplier = int.TryParse(config["Jwt:SupplierExpiryMinutes"], out var s) ? s : 480;
         _key                = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
     }
 
@@ -65,6 +70,15 @@ public sealed class JwtService : IJwtService
             claims.Add(new Claim("permissions", perm));
 
         return Write(claims, _audienceAdmin, _expiryMinutesAdmin);
+    }
+
+    public int SupplierExpiryMinutes => _expiryMinutesSupplier;
+
+    public string GenerateSupplierToken(int supplierAccountId, int tokenVersion, string companyName, string username)
+    {
+        var claims = BaseClaims(supplierAccountId, companyName, username, email: null);
+        claims.Add(new Claim(AdminTokenGuard.VersionClaim, tokenVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return Write(claims, _audienceSupplier, _expiryMinutesSupplier);
     }
 
     public string GenerateRefreshToken() =>

@@ -1119,4 +1119,9 @@ export const ZH: Record<string, string> = {
   "story": "則消息",
   "stories": "則消息",
   "Or go straight to:": "或直接前往：",
+  // 供應商專區（登入制，2026-12-18）
+  "Supplier accounts are issued by NTI Printing.": "供應商帳號由 NTI 統一核發。",
+  "Contact NTI to request access": "需要帳號請與我們聯絡",
+  "Signed in as": "目前登入：",
+  "Shared documents": "共用文件",
 }

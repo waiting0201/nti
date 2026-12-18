@@ -70,6 +70,8 @@ public class AppDbContext(
     public DbSet<SupplierSpecI18n>     SupplierSpecI18n     => Set<SupplierSpecI18n>();
     public DbSet<SupplierDownload>     SupplierDownload     => Set<SupplierDownload>();
     public DbSet<SupplierDownloadI18n> SupplierDownloadI18n => Set<SupplierDownloadI18n>();
+    public DbSet<SupplierAccount>      SupplierAccount      => Set<SupplierAccount>();
+    public DbSet<SupplierDownloadLog>  SupplierDownloadLog  => Set<SupplierDownloadLog>();
 
     // ── 頁面／SEO（§4.11）───────────────────────────────────────────────────
     public DbSet<Page>     Page     => Set<Page>();
@@ -238,7 +240,8 @@ public class AppDbContext(
             if (entry.State is not (EntityState.Modified or EntityState.Deleted)) continue;
             if (MediaPaths.IsNonMediaEntity(entry.Metadata.ClrType)) continue;
 
-            var deleting = entry.State == EntityState.Deleted;
+            var deleting  = entry.State == EntityState.Deleted;
+            var container = MediaPaths.ContainerFor(entry.Metadata.ClrType);
 
             foreach (var property in entry.Properties)
             {
@@ -252,7 +255,7 @@ public class AppDbContext(
                 if (MediaPaths.IsFilePathField(name))
                 {
                     if (!string.Equals(before, after, StringComparison.OrdinalIgnoreCase))
-                        droppedMedia.Add(before);
+                        droppedMedia.Add(before, container);
                 }
                 else if (MediaPaths.IsRichTextField(name))
                 {

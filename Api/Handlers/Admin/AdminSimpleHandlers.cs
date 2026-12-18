@@ -117,11 +117,13 @@ public sealed class AdminMediaHandler(IBlobStorageService blobs, ILogger<AdminMe
     /// 文件欄位收到 .webp 也是錯的，合併只會讓兩邊都擋不住原本擋得住的東西。
     /// </para>
     /// </summary>
-    public Task<IActionResult> UploadFileAsync(HttpRequest req) =>
-        SaveAsync(req, UploadRules.DocumentExtensions, UploadRules.DocumentMaxBytes, "20MB");
+    public Task<IActionResult> UploadFileAsync(HttpRequest req, string unit) =>
+        SaveAsync(req, UploadRules.DocumentExtensions, UploadRules.DocumentMaxBytes, "20MB",
+            container: UploadRules.DocumentContainerFor(unit));
 
     private async Task<IActionResult> SaveAsync(
-        HttpRequest req, string[] allowed, long maxBytes, string maxLabel, int? imageMaxWidth = null)
+        HttpRequest req, string[] allowed, long maxBytes, string maxLabel, int? imageMaxWidth = null,
+        string container = UploadRules.Containers.Media)
     {
         if (!req.HasFormContentType)
             throw AppException.BadRequest(ErrorCodes.UploadType, "請以 multipart/form-data 上傳。");
@@ -148,7 +150,7 @@ public sealed class AdminMediaHandler(IBlobStorageService blobs, ILogger<AdminMe
         var optimized = imageMaxWidth is int maxWidth ? TryOptimize(stream, file.FileName, ext, maxWidth) : null;
 
         var path = optimized is null
-            ? await blobs.UploadAsync(UploadRules.Containers.Media, file.FileName, stream, UploadRules.MediaContentType(file.FileName))
+            ? await blobs.UploadAsync(container, file.FileName, stream, UploadRules.MediaContentType(file.FileName))
             : await blobs.UploadAsync(UploadRules.Containers.Media, Path.ChangeExtension(file.FileName, ".webp"),
                 new MemoryStream(optimized.Content), "image/webp");
 

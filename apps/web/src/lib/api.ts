@@ -292,14 +292,22 @@ export type SupplierNotice = {
 
 export type SupplierSpec = { id: number; title: string; description: string }
 
+/**
+ * 供應商下載檔。**沒有檔案路徑**——檔案一律走站內的 `/supplier-download/{id}`（帶 cookie 的代理），
+ * 後端只認供應商的 token，別家的檔案問了就是 404。
+ * `shared`：true＝全部供應商共用，false＝只給目前登入的這一家。
+ */
 export type SupplierDownload = {
   id: number
-  filePath: string
   fileExt: string
   fileSizeBytes: number
   downloadCount: number
+  sortOrder: number
   name: string
+  shared: boolean
 }
+
+export type SupplierMe = { id: number; username: string; companyName: string }
 
 export type Category = { id: number; categoryType: string; code: string; name: string }
 
@@ -373,9 +381,41 @@ export const getJobs           = (l: Locale) => fetchApi<Job[]>(`/careers${q(l)}
 export const getFacility = (l: Locale, group?: string) =>
   fetchApi<FacilityItem[]>(`/facility${q(l, group ? `&group=${group}` : '')}`)
 
-export const getSupplierNotices   = (l: Locale) => fetchApi<SupplierNotice[]>(`/supplier/notices${q(l)}`)
-export const getSupplierSpecs     = (l: Locale) => fetchApi<SupplierSpec[]>(`/supplier/specs${q(l)}`)
-export const getSupplierDownloads = (l: Locale) => fetchApi<SupplierDownload[]>(`/supplier/downloads${q(l)}`)
+/**
+ * 供應商專區（登入制）：這幾支都要帶供應商的 Bearer token，**一律不快取**。
+ * 回 `unauthorized`＝token 過期／帳號停用／密碼被重設／專區被關閉（後端不區分），
+ * 呼叫端當作「沒登入」處理；`null`＝API 其他失敗。
+ */
+export type SupplierResult<T> = { data: T } | 'unauthorized' | null
+
+async function fetchSupplier<T>(path: string, token: string): Promise<SupplierResult<T>> {
+  if (!hasApi) return null
+  try {
+    const res = await fetch(`${apiBase}${path}`, {
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (res.status === 401) return 'unauthorized'
+    if (!res.ok) {
+      console.error(`[api] ${path} → HTTP ${res.status}`)
+      return null
+    }
+    const envelope = (await res.json()) as Envelope<T>
+    return envelope.success ? { data: envelope.data } : null
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error(`[api] ${path} 取用失敗`, error)
+    return null
+  }
+}
+
+export const getSupplierMe        = (token: string) => fetchSupplier<SupplierMe>('/supplier/me', token)
+export const getSupplierNotices   = (l: Locale, token: string) =>
+  fetchSupplier<SupplierNotice[]>(`/supplier/notices${q(l)}`, token)
+export const getSupplierSpecs     = (l: Locale, token: string) =>
+  fetchSupplier<SupplierSpec[]>(`/supplier/specs${q(l)}`, token)
+export const getSupplierDownloads = (l: Locale, token: string) =>
+  fetchSupplier<SupplierDownload[]>(`/supplier/downloads${q(l)}`, token)
 
 export const getCategories = (l: Locale, type: string) =>
   fetchApi<Category[]>(`/categories${q(l, `&type=${type}`)}`)

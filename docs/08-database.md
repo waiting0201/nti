@@ -529,7 +529,7 @@ CREATE TABLE dbo.SupplierDownloadI18n (
 );
 ```
 
-#### 4.10.1 供應商帳號與下載紀錄（2026-12-18 定案，**尚未實作**）
+#### 4.10.1 供應商帳號與下載紀錄（2026-12-18）
 
 客戶決定供應商專區改為**每家供應商一組帳號**（後台單元 26，見 [09 §26](09-cms-admin.md)），
 且**每份下載檔可指定給一家供應商，或全部供應商共用**。公告（`SupplierNotice`）與規範（`SupplierSpec`）不分對象，登入的供應商都看得到。
@@ -537,14 +537,15 @@ CREATE TABLE dbo.SupplierDownloadI18n (
 ```sql
 CREATE TABLE dbo.SupplierAccount (
   Id INT IDENTITY(1,1) PRIMARY KEY,
-  Username NVARCHAR(100) NOT NULL,            -- 登入帳號；不限 email 格式、建立後唯讀（同 AdminUser）
+  Username NVARCHAR(80) NOT NULL,             -- 登入帳號；不限 email 格式、建立後唯讀（同 AdminUser）
   PasswordHash NVARCHAR(200) NOT NULL,        -- 與 AdminUser 同一套雜湊
   CompanyName NVARCHAR(200) NOT NULL,         -- 後台清單與下載檔「對象」下拉顯示用
   ContactName NVARCHAR(100) NULL,
-  Email NVARCHAR(254) NULL,                   -- 聯絡用，與登入無關，系統不寄信
+  Email NVARCHAR(160) NULL,                   -- 聯絡用，與登入無關，系統不寄信
   Note NVARCHAR(500) NULL,                    -- 內部備註
   IsActive BIT NOT NULL DEFAULT 1,            -- 停用＝立即無法登入、既有 token 失效（每次請求檢查）
   LastLoginAt DATETIME2(0) NULL,
+  TokenVersion INT NOT NULL DEFAULT 0,        -- 同 AdminUser：重設密碼／停用時 +1，舊 token 下一個請求就失效
   /* audit */
   CONSTRAINT UQ_SupplierAccount_Username UNIQUE (Username)
 );
@@ -552,23 +553,26 @@ CREATE TABLE dbo.SupplierAccount (
 -- SupplierDownload 加一欄：這份檔案給哪一家；NULL＝全部供應商共用
 ALTER TABLE dbo.SupplierDownload ADD
   SupplierAccountId INT NULL REFERENCES dbo.SupplierAccount(Id);
-CREATE INDEX IX_SupplierDownload_Account ON dbo.SupplierDownload (SupplierAccountId) WHERE IsDeleted = 0;
+CREATE INDEX IX_SupplierDownload_Account ON dbo.SupplierDownload (SupplierAccountId);
   -- 刪除供應商帳號時：底下還有檔案就擋（FK 預設 NO ACTION），後台提示先刪檔或改對象
 
 CREATE TABLE dbo.SupplierDownloadLog (
   Id BIGINT IDENTITY(1,1) PRIMARY KEY,
   SupplierDownloadId INT NOT NULL REFERENCES dbo.SupplierDownload(Id) ON DELETE CASCADE,
-  SupplierAccountId INT NOT NULL REFERENCES dbo.SupplierAccount(Id),
+  SupplierAccountId INT NOT NULL REFERENCES dbo.SupplierAccount(Id),   -- 不 CASCADE（多重串聯限制）；刪帳號時後台先刪紀錄
   DownloadedAt DATETIME2(0) NOT NULL,         -- UTC
   Ip VARCHAR(45) NULL
 );
-CREATE INDEX IX_SupplierDownloadLog_Account ON dbo.SupplierDownloadLog (SupplierAccountId, DownloadedAt DESC);
-CREATE INDEX IX_SupplierDownloadLog_Download ON dbo.SupplierDownloadLog (SupplierDownloadId, DownloadedAt DESC);
+CREATE INDEX IX_SupplierDownloadLog_Account ON dbo.SupplierDownloadLog (SupplierAccountId, DownloadedAt);
+CREATE INDEX IX_SupplierDownloadLog_Download ON dbo.SupplierDownloadLog (SupplierDownloadId, DownloadedAt);
 ```
 
-- **檔案位置**：下載檔從公開容器 `assets` 搬到**私有容器**（暫定 `supplier-files`，匿名存取關閉）。
-  `FilePath` 仍存相對路徑；前台拿不到可直接開的網址，只能經 API 換一個 5 分鐘有效的 SAS 連結（見 [04 §3.5](04-api.md)）。
-- **`DownloadCount` 保留**：每次成功換到連結時加一並寫一筆 `SupplierDownloadLog`；後台清單照舊顯示次數，明細看紀錄。
+- **檔案位置**：下載檔改放**私有容器 `supplier-files`**，不再是 `media`——`media` 經公開的 `/files/media/{path}`
+  代理任何人都取得到。`FilePath` 仍存相對路徑；前台只能經 `GET /supplier/downloads/{id}/file`（要供應商 token、對象相符）取檔（見 [04 §3.5](04-api.md)）。
+  換檔或刪檔時舊檔當場從 `supplier-files` 刪掉（`MediaCleaner` 依容器分開判斷引用）；夜間孤兒檔清除只掃 `media`。
+- **`DownloadCount` 保留**：每次成功取檔時加一並寫一筆 `SupplierDownloadLog`；後台清單照舊顯示次數，明細看紀錄。
+- **開關**：`SiteSetting` 的 `supplier.enabled`（`GroupName='Supplier'`、`ValueType='bool'`，`CK_SiteSetting_Group` 多 `'Supplier'`），值 `'true'` 才算開。
+- 遷移：EF `*_SupplierAccounts` ＝ 參考路徑 `db/migrations/0032_supplier_accounts.sql`。表 +2、外鍵 +3（CASCADE +1）、非 PK/UQ 索引 +3；權限 +3 列（173 → 176）、設定 +1 key。
 - 既有 `SupplierDownload` 資料是 mockup 示意，遷移時直接清空（不要讓示意檔變成「全部共用」而被每家看到）。
 - 供應商看到的檔案＝`SupplierAccountId IS NULL OR SupplierAccountId = @me`。
 
@@ -879,7 +883,7 @@ CREATE INDEX IX_NewsletterSubscriber_Status ON dbo.NewsletterSubscriber(Status, 
 | `Editor` | 內容編輯 | 內容單元 01–14 的 `view/edit/publish/delete`；15 頁面 SEO 與 16 轉址；17 報價／18 聯絡的檢視與改狀態。**不可** `quote.download`／`quote.export`，不可觸及 21 設定、22 分類、23 管理員、24 信件紀錄（67 列） |
 | `Viewer` | 檢視者 | 內容單元 01–14、15、16、17、18、21、22 的 `view`。**對 23 管理員、24 信件紀錄無任何權限**（21 列） |
 
-權限碼格式 `{單元代號}.{action}`，`unit` 對應 [09-cms-admin.md](09-cms-admin.md) 的單元代號（如 `news.edit`、`quote.export`）。合計 **173 列**，由 `db/verify/verify.sql` 斷言。
+權限碼格式 `{單元代號}.{action}`，`unit` 對應 [09-cms-admin.md](09-cms-admin.md) 的單元代號（如 `news.edit`、`quote.export`）。合計 **176 列**（2026-12-18 +3：`supplier-account.*`），由 `db/verify/verify.sql` 斷言。
 
 矩陣描述到、但原本未定代號的三項，本次補上：`quote.download`（報價附件下載）、`redirect.export`（轉址 CSV 匯入匯出）、`audit.resend`（`EmailLog` 重寄）。
 
@@ -1014,7 +1018,7 @@ WHERE n.IsDeleted = 0 GROUP BY n.Id;
 | 2026-11-11 | Tim（Claude Code） | §4.8：`Certification.PageCategoryId`——客戶要認證頁排成「區塊大標 → 文字清單 → 該區塊的 logo」，首頁三張卡與認證頁七區塊粒度不同，另開一欄（共用 `CategoryTypeGuard`）。外鍵 +1（`FK_Certification_PageCategory`，Category 型別安全複合外鍵 10 → 11）。遷移 `*_CertPageSection` 與 `db/migrations/0028_cert_page_section.sql` 一對一；初始值 `db/content/370_cert_page_section.sql` |
 | 2026-11-16 | Tim（Claude Code） | §4.7：產業趨勢分清單頁與詳細頁（`/printing-trends/{slug}`）。`IndustryTrendI18n` 加 `Summary`、`Slug` 與 SEO 欄位組（同 `NewsI18n`），`IndustryTrend` 加 `OgImagePath`；唯一索引 +1（`UX_IndustryTrendI18n_Lang_Slug`，非 PK/UQ 索引 22 → 23）。遷移 `*_TrendDetailPage` 與 `db/migrations/0029_trend_detail_page.sql` 一對一；`Slug` 不設 DEFAULT（匿名約束＋空字串撞唯一索引），既有列先給 `trend-{Id}`，正式值由 `db/content/400_trend_detail.sql` 帶入 |
 | 2026-11-16 | Tim（Claude Code） | §4.11：Projects 產業圖示下方的橫幅改成可放多張——`projects` 從 `PageMidBannerPages` 搬到 `PageGalleryPages`（中英）。schema 不變；資料遷移 `*_ProjectsMidBannerGallery` 與 `db/migrations/0030_projects_mid_banner_gallery.sql` 一對一：現有 `MidBanner1ImagePath` 搬成兩語系相簿的第一張（替代文字沿用 `PageText` 改過的值），舊欄位清成 NULL |
-| 2026-12-18 | Tim（Claude Code） | §4.10.1：供應商專區改為每家一組帳號（客戶定案）。新增 `SupplierAccount`、`SupplierDownloadLog`，`SupplierDownload` 加 `SupplierAccountId`（指定一家；NULL＝全部共用）；下載檔改放私有容器；開關存 `SiteSetting` 的 `supplier.enabled`。**規格，尚未實作** |
+| 2026-12-18 | Tim（Claude Code） | §4.10.1：供應商專區改為每家一組帳號（客戶定案）。新增 `SupplierAccount`、`SupplierDownloadLog`，`SupplierDownload` 加 `SupplierAccountId`（指定一家；NULL＝全部共用）；下載檔改放私有容器；開關存 `SiteSetting` 的 `supplier.enabled`。遷移 `*_SupplierAccounts` ＝ `db/migrations/0032_supplier_accounts.sql`；下載檔放私有容器 `supplier-files`，經 API 代理取檔 |
 
 *最後更新：2026-12-18*
 

@@ -7,6 +7,8 @@
     "Jwt__Issuer": "nti-api",
     "Jwt__AudienceAdmin": "nti-admin",
     "Jwt__ExpiryMinutes": "60",
+    "Jwt__AudienceSupplier": "nti-supplier",
+    "Jwt__SupplierExpiryMinutes": "480",
     "Jwt__RefreshExpiryDays": "7",
     "_comment_bootstrap": "第一位超管：跑過一次就把 BOOTSTRAP_SUPERADMIN 改回 false（只在 AdminUser 表為空時動作）",
     "BOOTSTRAP_SUPERADMIN": "false",

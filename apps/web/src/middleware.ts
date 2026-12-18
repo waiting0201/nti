@@ -6,6 +6,7 @@ import { ROUTES } from '@/lib/routes'
 import { ZH_ONLY_ROUTES } from '@/lib/careers'
 import { HIDDEN_ROUTES } from '@/lib/hidden-routes'
 import { adminCsp, createNonce, siteCsp } from '@/lib/csp'
+import { isSupplierAreaOpen } from '@/lib/supplier-area'
 
 /** 與 lib/api.ts 同一個來源；middleware 跑在 Edge runtime，不引那個檔（它帶著 react 的 cache()） */
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? '').replace(/\/$/, '')
@@ -120,6 +121,17 @@ async function route(req: NextRequest, forward: Forward) {
   if (pathname.startsWith('/api/')) return NextResponse.next(forward)
 
   /*
+   * 供應商專區的兩支 route handler（app/supplier-session、app/supplier-download/[id]）。
+   * 不放 /api/*：Azure Static Web Apps 把 /api 保留給連結的後端。
+   * 它們沒有副檔名、matcher 擋不掉，不在這裡放行的話會被當成中文頁 rewrite 到
+   * /zh/supplier-session 而 404。專區關閉時兩支都回 404，與頁面一致。
+   */
+  if (pathname === '/supplier-session' || pathname.startsWith('/supplier-download/')) {
+    if (!(await isSupplierAreaOpen())) return new NextResponse('Not Found', { status: 404 })
+    return NextResponse.next(forward)
+  }
+
+  /*
    * 後台是 public/admin/ 底下的 SPA（BrowserRouter，basename="/admin/"），
    * 它的深層網址在伺服器上沒有對應檔案 —— 直接放行的話會走到下面被當成中文頁，
    * 變成 /zh/admin/u/news 而 404（在後台按 F5 就會遇到）。
@@ -193,8 +205,18 @@ async function route(req: NextRequest, forward: Forward) {
    * 只有中文版的頁（lib/careers.ts 的 ZH_ONLY_ROUTES，目前是人才招募）：英文版回 404。
    * `ROUTES` 與 mockup 裡的 `/careers` 留著不刪——刪了 build-pages 下次產生又會長回來。
    */
-  /* 暫時下架的頁（lib/hidden-routes.ts，目前是供應商專區）：所有語系都回 404 */
+  /* 暫時下架的頁（lib/hidden-routes.ts，目前沒有）：所有語系都回 404 */
   if (HIDDEN_ROUTES.includes(rest)) {
+    const notFound = req.nextUrl.clone()
+    notFound.pathname = `/${current}/page-not-found`
+    return NextResponse.rewrite(notFound, { ...forward, status: 404 })
+  }
+
+  /*
+   * 供應商專區（登入制）：後台「網站設定」的 supplier.enabled 為 true 才存在，否則同樣回 404。
+   * 只有打到這一頁才問開關（問不到一律當關閉，見 lib/supplier-area.ts）。
+   */
+  if (rest === '/supplier-area' && !(await isSupplierAreaOpen())) {
     const notFound = req.nextUrl.clone()
     notFound.pathname = `/${current}/page-not-found`
     return NextResponse.rewrite(notFound, { ...forward, status: 404 })

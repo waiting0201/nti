@@ -21,6 +21,7 @@ public sealed partial class AppRouter(
     ILogger<AppRouter>    logger,
     IJwtService           jwt,
     AdminTokenGuard       tokenGuard,
+    SupplierTokenGuard    supplierGuard,
     HealthHandler         health,
     ContentHandler        content,
     SolutionHandler       solutions,
@@ -63,6 +64,7 @@ public sealed partial class AppRouter(
     AdminSupplierNoticeHandler   adminSupplierNotices,
     AdminSupplierSpecHandler     adminSupplierSpecs,
     AdminSupplierDownloadHandler adminSupplierDownloads,
+    AdminSupplierAccountHandler  adminSupplierAccounts,
     AdminPageHandler             adminPages,
     AdminRedirectHandler         adminRedirects,
     AdminTagHandler              adminTags,
@@ -123,6 +125,17 @@ public sealed partial class AppRouter(
             // 內容單元的 edit 端點也收 isPublished／publishAt；handler 要據此判斷呼叫者有沒有 {unit}.publish
             if (segments is ["admin", var unit, ..] && ContentUnits.Contains(unit))
                 req.HttpContext.Items[ContentUnitItemKey] = unit;
+        }
+        else if (IsSupplierRoute(method, segments))
+        {
+            // 供應商專區：只收 nti-supplier 的 token；後台 token 拿來打這裡一樣 401
+            var principal = jwt.ValidateRequest(req, TokenAudiences.Supplier)
+                ?? throw AppException.Unauthorized("請先登入供應商專區。");
+
+            // 帳號仍啟用、token 版本一致、專區開關開著（任一不成立都 401，停用與關閉即時生效）
+            await supplierGuard.EnsureCurrentAsync(principal, req.HttpContext.RequestAborted);
+
+            req.HttpContext.User = principal;
         }
         else if (!IsPublicRoute(method, segments))
         {

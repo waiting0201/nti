@@ -22,14 +22,14 @@ public sealed class AdminLoginThrottle(AppDbContext db)
     public  const int      ChangePasswordFailuresPerUser = 5;
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
 
-    public async Task EnsureLoginAllowedAsync(string? sourceIp)
+    public async Task EnsureLoginAllowedAsync(string? sourceIp, string kind = AdminLoginFailureKinds.Login)
     {
         // 取不到 IP 就不擋，與公開表單同一個取捨（見 RateLimitService）
         if (string.IsNullOrWhiteSpace(sourceIp)) return;
 
         var since = Clock.UtcNow - Window;
         var count = await db.AdminLoginFailure.CountAsync(f =>
-            f.Kind == AdminLoginFailureKinds.Login && f.SourceIp == sourceIp && f.AttemptedAt >= since);
+            f.Kind == kind && f.SourceIp == sourceIp && f.AttemptedAt >= since);
 
         if (count >= LoginFailuresPerIp)
             throw new AppException(ErrorCodes.RateLimited, "登入失敗次數過多，請 15 分鐘後再試。", 429);

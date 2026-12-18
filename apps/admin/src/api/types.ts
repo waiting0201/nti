@@ -17,6 +17,8 @@ export type ListQuery = {
   keyword?: string
   status?: string
   categoryId?: string
+  /** 14 下載專區的對象篩選：`shared`＝全部供應商共用，其餘是帳號 id */
+  supplierAccountId?: string
   page?: number
   pageSize?: number
 }

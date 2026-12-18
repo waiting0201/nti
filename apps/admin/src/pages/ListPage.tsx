@@ -6,7 +6,8 @@ import { UNIT_BY_CODE } from '@/units'
 import { perm, publishState, type Locale, type Unit } from '@/lib/types'
 import { useAuth } from '@/lib/auth'
 import { Badge, Modal, Notice, Pager, toast } from '@/components/ui'
-import { categoryName, categoryOptionLabel, useCategories } from '@/components/fields'
+import { categoryName, categoryOptionLabel, useCategories, useOptionSource } from '@/components/fields'
+import { SupplierTargetCell } from './supplier'
 import { isComplete } from '@/lib/completeness'
 import { assetUrl } from '@/lib/asset'
 import { LABEL_SOURCE, MENU_LABEL } from '@/lib/menu-labels'
@@ -35,18 +36,21 @@ export function ListPage() {
   const status = sp.get('status') ?? 'all'
   const categoryId = sp.get('category') ?? ''
   const i18n = (sp.get('i18n') ?? '') as '' | Locale
+  // 14 下載專區的對象篩選：`shared`＝全部供應商共用，其餘是帳號 id
+  const target = sp.get('target') ?? ''
   const page = Number(sp.get('page') ?? '1')
 
   // 中英完成度只看得到手上這批資料，所以篩選開啟時一律走「取整份」那條，
   // 否則只會在當頁 20 筆裡找，數字與清單都會是錯的。
   const wholeList = Boolean(unit?.sortable) || i18n !== ''
   // 清單被任何條件縮過之後就不是完整的順序了，這時拖曳會把沒顯示的列從排序中洗掉
-  const filtering = Boolean(keyword) || status !== 'all' || Boolean(categoryId) || i18n !== ''
+  const filtering = Boolean(keyword) || status !== 'all' || Boolean(categoryId) || i18n !== '' || target !== ''
 
   // 沒有分類欄位的單元（如 home-banner）不該出現分類篩選；
   // useCategories(undefined) 會回傳全部分類，所以要先看單元有沒有這個欄位
   const categoryType = unit?.fields.find((f) => f.categoryType)?.categoryType
   const categories = useCategories(categoryType, true)
+  const targetOptions = useOptionSource(unit?.targetFilter?.source)
 
   const load = useCallback(async () => {
     if (!unit) return
@@ -56,6 +60,10 @@ export function ListPage() {
       const all = await api.listAll(unit.code)
       const filtered = all.filter((r) => {
         if (categoryId && r.categoryId !== categoryId) return false
+        if (target) {
+          const owner = r.supplierAccountId
+          if (target === 'shared' ? owner != null : String(owner ?? '') !== target) return false
+        }
         if (status === 'published' && !r.isPublished) return false
         if (status === 'draft' && r.isPublished) return false
         if (i18n && isComplete(unit, r, i18n)) return false
@@ -67,13 +75,13 @@ export function ListPage() {
       setRows(filtered)
       setTotal(filtered.length)
     } else {
-      const res = await api.list(unit.code, { keyword, status, categoryId, page, pageSize: PAGE_SIZE })
+      const res = await api.list(unit.code, { keyword, status, categoryId, supplierAccountId: target, page, pageSize: PAGE_SIZE })
       setRows(res.rows)
       setTotal(res.total)
     }
     setSelected(new Set())
     setLoading(false)
-  }, [unit, keyword, status, categoryId, i18n, wholeList, page])
+  }, [unit, keyword, status, categoryId, target, i18n, wholeList, page])
 
   useEffect(() => {
     void load()
@@ -226,6 +234,17 @@ export function ListPage() {
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {categoryOptionLabel(c)}
+                </option>
+              ))}
+            </select>
+          )}
+          {unit.targetFilter && (
+            <select value={target} onChange={(e) => setParam('target', e.target.value)}>
+              <option value="">全部對象</option>
+              <option value="shared">{unit.targetFilter.sharedLabel}</option>
+              {(targetOptions ?? []).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
                 </option>
               ))}
             </select>
@@ -413,6 +432,7 @@ export function Cell({ unit, row, colKey, render }: { unit: Unit; row: Row; colK
   }
   if (render === 'bool') return <Badge kind={raw ? 'ok' : 'off'}>{raw ? '是' : '否'}</Badge>
   if (render === 'category') return <span>{categoryName(raw)}</span>
+  if (render === 'supplier') return <SupplierTargetCell value={row[colKey]} />
   if (render === 'date') return <span>{String(raw).slice(0, 10) || '—'}</span>
   if (render === 'menu') {
     // mock 的 id 是流水號、API 的 id 才是 pageKey；兩邊都帶 pageKey 欄

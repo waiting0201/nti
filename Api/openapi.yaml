@@ -253,10 +253,20 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Ok' }
 
+  /supplier/me:
+    get:
+      tags: [供應商專區]
+      summary: 目前登入的供應商
+      security: [{ SupplierAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /supplier/notices:
     get:
-      tags: [前台內容]
-      summary: 供應商公告
+      tags: [供應商專區]
+      summary: 供應商公告（所有登入的供應商相同）
+      security: [{ SupplierAuth: [] }]
       parameters:
         - { $ref: '#/components/parameters/Lang' }
         - { $ref: '#/components/parameters/CategoryId' }
@@ -264,32 +274,44 @@ paths:
         - { $ref: '#/components/parameters/PageSize' }
       responses:
         '200': { $ref: '#/components/responses/OkPagedOrArray' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
   /supplier/specs:
     get:
-      tags: [前台內容]
-      summary: 供應商規範
+      tags: [供應商專區]
+      summary: 供應商規範（所有登入的供應商相同）
+      security: [{ SupplierAuth: [] }]
       parameters: [{ $ref: '#/components/parameters/Lang' }]
       responses:
         '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
   /supplier/downloads:
     get:
-      tags: [前台內容]
-      summary: 供應商下載
-      description: 回傳的是 Blob 相對路徑，不是可直連的 URL——容器全為 private。
+      tags: [供應商專區]
+      summary: 看得到的下載檔
+      description: |
+        只回「全部共用」與「對象＝本帳號」的已上架檔案；每筆帶 `shared`（true＝共用）。
+        不回檔案路徑——檔案在私有容器 `supplier-files`，一律經 `/supplier/downloads/{id}/file` 取得。
+      security: [{ SupplierAuth: [] }]
       parameters: [{ $ref: '#/components/parameters/Lang' }]
       responses:
         '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
-  /supplier/downloads/{id}/hit:
-    post:
-      tags: [前台內容]
-      summary: 累計下載次數
-      description: 公開端點，全部下載項目一律不需登入。
+  /supplier/downloads/{id}/file:
+    get:
+      tags: [供應商專區]
+      summary: 下載檔案（並記錄下載）
+      description: |
+        以 attachment 回傳，檔名為後台填的顯示名稱。別家的專屬檔案與未上架的一律 404（不用 403，
+        免得透露別家有哪些檔案）。成功時 `DownloadCount` +1 並寫一筆 `SupplierDownloadLog`。
+        取代原本公開的 `POST /supplier/downloads/{id}/hit`（已移除）。
+      security: [{ SupplierAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200': { description: 檔案本體, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /pages/{pageKey}:
@@ -389,6 +411,21 @@ paths:
                     properties: { data: { $ref: '#/components/schemas/AuthToken' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: 帳號鎖定或停用 }
+
+  /auth/supplier/login:
+    post:
+      tags: [供應商專區]
+      summary: 供應商登入
+      description: |
+        由**瀏覽器直接呼叫**（頻率限制以來源 IP 計）。reCAPTCHA v3 action 為 `supplier_login`。
+        帳號不存在、密碼錯、帳號停用、專區關閉（`supplier.enabled` 不是 `true`）一律回同一個 401。
+        回應 `{ accessToken, expiresInMinutes, companyName, username }`；token audience 為 `nti-supplier`。
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { description: BOT_CHECK_FAILED／VALIDATION_REQUIRED }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: 同一 IP 15 分鐘內失敗 10 次 }
 
   /auth/admin/change-password:
     post:
@@ -790,6 +827,62 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password], properties: { password: { type: string, minLength: 6 } } } } } }
       responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
 
+  /admin/supplier-account:
+    get:
+      tags: [後台其他單元]
+      summary: 供應商帳號清單（supplier-account.view）
+      description: 分頁；`keyword`、`status=active|inactive`。每列含 fileCount（專屬檔案數）、downloadCount、lastDownloadAt。
+      security: [{ AdminAuth: [] }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+    post:
+      tags: [後台其他單元]
+      summary: 新增供應商帳號（supplier-account.edit）
+      description: 做法同 23 管理員：密碼由 NTI 直接指定（至少 6 碼）、不寄信；帳號建立後唯讀。
+      security: [{ AdminAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [username, password, companyName], properties: { username: { type: string, maxLength: 80 }, password: { type: string, minLength: 6 }, companyName: { type: string, maxLength: 200 }, contactName: { type: string, nullable: true }, email: { type: string, nullable: true }, note: { type: string, nullable: true }, isActive: { type: boolean } } } } } }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  /admin/supplier-account/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get: { tags: [後台其他單元], summary: '單筆＋這家的專屬檔案（supplier-account.view）', security: [{ AdminAuth: [] }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
+    patch:
+      tags: [後台其他單元]
+      summary: 修改供應商帳號（supplier-account.edit）
+      description: 部分更新；停用時 token 版本 +1，已登入的下一個請求就被登出。
+      security: [{ AdminAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { companyName: { type: string }, contactName: { type: string }, email: { type: string }, note: { type: string }, isActive: { type: boolean } } } } } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+    delete:
+      tags: [後台其他單元]
+      summary: 刪除供應商帳號（supplier-account.delete）
+      description: 還有專屬檔案時回 409；下載紀錄一併刪除（要保留就改用停用）。
+      security: [{ AdminAuth: [] }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  /admin/supplier-account/{id}/password:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [後台其他單元]
+      summary: 重設供應商密碼（supplier-account.edit）
+      security: [{ AdminAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password], properties: { password: { type: string, minLength: 6 } } } } } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+
+  /admin/supplier-account/{id}/downloads:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get: { tags: [後台其他單元], summary: '這家的下載紀錄，含共用檔（supplier-account.view）', security: [{ AdminAuth: [] }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
+
+  /admin/supplier-download/accounts:
+    get: { tags: [後台其他單元], summary: '單元 14「對象」下拉的帳號清單（supplier-download.view）', security: [{ AdminAuth: [] }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
+
+  /admin/supplier-download/{id}/file:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get: { tags: [後台其他單元], summary: '後台下載原檔，不計次數（supplier-download.view）', security: [{ AdminAuth: [] }], responses: { '200': { description: 檔案本體 }, '404': { $ref: '#/components/responses/NotFound' } } }
+
+  /admin/supplier-download/{id}/logs:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get: { tags: [後台其他單元], summary: '這份檔案的下載紀錄（supplier-download.view）', security: [{ AdminAuth: [] }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
+
   /admin/audit/emails:
     get: { tags: [後台其他單元], summary: '寄信紀錄（audit.view）', security: [{ AdminAuth: [] }], parameters: [{ name: status, in: query, schema: { type: string, enum: [Sent, Failed] } }], responses: { '200': { $ref: '#/components/responses/Ok' } } }
 
@@ -804,12 +897,19 @@ paths:
 
 components:
   securitySchemes:
+    SupplierAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        供應商 token，audience 為 `nti-supplier`（2026-12-18）。與後台 token 互不通用。
+        每個請求檢查帳號仍啟用、token 版本一致、專區開關開著，任一不成立回 401。
     AdminAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
       description: |
-        後台 token，audience 為 `nti-admin`——**全站唯一的一種身分**（前台沒有會員系統）。
+        後台 token，audience 為 `nti-admin`。（另一種身分是供應商，見 SupplierAuth；前台沒有一般會員系統。）
         權限檢查集中在 AppRouter：未登記於權限表的 `/admin/*` 直接 403（預設拒絕）。
 
   parameters:

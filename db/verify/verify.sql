@@ -24,7 +24,7 @@ DECLARE @r TABLE (
 
 /* ---------- 結構 ---------- */
 INSERT @r (Item, Expected, Actual)
-SELECT N'資料表總數（54 設計 + Newsletter + SchemaVersion）', N'56',
+SELECT N'資料表總數（56 設計 + Newsletter + SchemaVersion）', N'58',
        CAST(COUNT(*) AS NVARCHAR(20)) FROM sys.tables;
 
 INSERT @r (Item, Expected, Actual)
@@ -32,14 +32,14 @@ SELECT N'*I18n 多語子表數', N'20',
        CAST(COUNT(*) AS NVARCHAR(20)) FROM sys.tables WHERE name LIKE '%I18n';
 
 INSERT @r (Item, Expected, Actual)
-SELECT N'外鍵數（2026-11-11 +1：FK_Certification_PageCategory）', N'40', CAST(COUNT(*) AS NVARCHAR(20)) FROM sys.foreign_keys;
+SELECT N'外鍵數（2026-12-18 +3：供應商帳號與下載紀錄）', N'43', CAST(COUNT(*) AS NVARCHAR(20)) FROM sys.foreign_keys;
 
 /* 刪除改真刪之後（docs/10 §8.4），子表的外鍵必須是 CASCADE：17 張 *I18n
    ＋ NewsTag→News ＋ SolutionItem→Solution ＋ QuoteAttachment→QuoteRequest ＋ PageText→Page。
    （2026-10-22 起 *I18n 為 18 張：多了 CertificationListItemI18n；2026-11-05 起 20 張：多了 PerformanceMetricI18n、SustainabilityGoalI18n）
    少一條就代表某個單元一按刪除就撞 FK，而那只有實際去刪才會發現。 */
 INSERT @r (Item, Expected, Actual)
-SELECT N'ON DELETE CASCADE 的外鍵數', N'25', CAST(COUNT(*) AS NVARCHAR(20))
+SELECT N'ON DELETE CASCADE 的外鍵數', N'26', CAST(COUNT(*) AS NVARCHAR(20))
 FROM sys.foreign_keys WHERE delete_referential_action_desc = N'CASCADE';
 
 INSERT @r (Item, Expected, Actual)
@@ -95,9 +95,9 @@ WHERE t.name LIKE '%I18n'
 
 /* ---------- 種子資料 ---------- */
 INSERT @r (Item, Expected, Actual) SELECT N'Role',           N'3',  CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.Role;
-INSERT @r (Item, Expected, Actual) SELECT N'RolePermission 合計', N'173', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission;
+INSERT @r (Item, Expected, Actual) SELECT N'RolePermission 合計', N'176', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission;
 
-INSERT @r (Item, Expected, Actual) SELECT N'  └ SuperAdmin', N'84', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission p JOIN dbo.Role r ON r.Id = p.RoleId WHERE r.Code = 'SuperAdmin';
+INSERT @r (Item, Expected, Actual) SELECT N'  └ SuperAdmin', N'87', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission p JOIN dbo.Role r ON r.Id = p.RoleId WHERE r.Code = 'SuperAdmin';
 INSERT @r (Item, Expected, Actual) SELECT N'  └ Editor',     N'68', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission p JOIN dbo.Role r ON r.Id = p.RoleId WHERE r.Code = 'Editor';
 INSERT @r (Item, Expected, Actual) SELECT N'  └ Viewer',     N'21', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.RolePermission p JOIN dbo.Role r ON r.Id = p.RoleId WHERE r.Code = 'Viewer';
 INSERT @r (Item, Expected, Actual) SELECT N'Category（不含 Certification：認證分類由 content/290、migration 與後台管理）', N'41', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.Category WHERE CategoryType <> 'Certification';
@@ -105,7 +105,7 @@ INSERT @r (Item, Expected, Actual) SELECT N'Tag',            N'17', CAST(COUNT(*
 INSERT @r (Item, Expected, Actual) SELECT N'TagI18n',        N'34', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.TagI18n;
 INSERT @r (Item, Expected, Actual) SELECT N'CategoryI18n（同上）', N'82', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.CategoryI18n i JOIN dbo.Category c ON c.Id = i.CategoryId WHERE c.CategoryType <> 'Certification';
 INSERT @r (Item, Expected, Actual) SELECT N'  └ CategoryType 種類', N'9', CAST(COUNT(DISTINCT CategoryType) AS NVARCHAR(20)) FROM dbo.Category;
-INSERT @r (Item, Expected, Actual) SELECT N'SiteSetting',    N'16', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.SiteSetting;
+INSERT @r (Item, Expected, Actual) SELECT N'SiteSetting',    N'17', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.SiteSetting;
 INSERT @r (Item, Expected, Actual) SELECT N'Page（固定 28 + 預留 csr）', N'29', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.Page;
 INSERT @r (Item, Expected, Actual) SELECT N'PageI18n',       N'58', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.PageI18n;
 INSERT @r (Item, Expected, Actual) SELECT N'  └ HasRichBody=1（privacy-legal、green-csr）', N'2', CAST(COUNT(*) AS NVARCHAR(20)) FROM dbo.Page WHERE HasRichBody = 1;

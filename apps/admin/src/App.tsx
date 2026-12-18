@@ -4,6 +4,7 @@ import { Shell } from '@/pages/Shell'
 import { ChangePassword, Login } from '@/pages/Login'
 import { ListPage } from '@/pages/ListPage'
 import { EditPage } from '@/pages/EditPage'
+import { SupplierAccountEditPage, SupplierAccountListPage } from '@/pages/supplier'
 import { SettingPage, CategoryPage, AdminUsersPage, AuditPage } from '@/pages/custom'
 import { Notice } from '@/components/ui'
 import { perm } from '@/lib/types'
@@ -39,6 +40,7 @@ function UnitRoute() {
   if (code === 'setting') return <SettingPage />
   if (code === 'category') return <CategoryPage />
   if (code === 'admin') return <AdminUsersPage />
+  if (code === 'supplier-account') return <SupplierAccountListPage />
   if (code === 'audit') return <AuditPage />
   return <ListPage />
 }
@@ -69,6 +71,8 @@ export default function App() {
         >
           <Route index element={<Landing />} />
           <Route path="u/:code" element={<UnitRoute />} />
+          {/* 26 供應商帳號的編輯頁是自訂畫面（帳號資料＋專屬檔案＋下載紀錄），要排在通用編輯頁之前 */}
+          <Route path="u/supplier-account/:id" element={<SupplierAccountEditPage />} />
           <Route path="u/:code/:id" element={<EditPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

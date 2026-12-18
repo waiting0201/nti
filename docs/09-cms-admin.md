@@ -39,7 +39,7 @@
 | 供應商 | 12 | 供應商公告 | `supplier-notice` | `SupplierNotice` | P4 |
 | 供應商 | 13 | 規格與要求 | `supplier-spec` | `SupplierSpec` | P4 |
 | 供應商 | 14 | 下載專區 | `supplier-download` | `SupplierDownload` | P4 |
-| 供應商 | 26 | 供應商帳號 | `supplier-account` | `SupplierAccount`／`SupplierDownloadLog` | 規劃（2026-12-18） |
+| 供應商 | 26 | 供應商帳號 | `supplier-account` | `SupplierAccount`／`SupplierDownloadLog` | P4（2026-12-18） |
 | 頁面／SEO | 15 | 頁面設定與 SEO | `page` | `Page` | P4 |
 | 頁面／SEO | 16 | 舊網址轉址 | `redirect` | `Redirect` | P8 |
 | 表單 | 17 | 報價需求 | `quote` | `QuoteRequest` | P6 |
@@ -304,7 +304,7 @@
 > sitemap 不列（`apps/web/src/lib/hidden-routes.ts`）；後台選單也拿掉這三個單元（`apps/admin/src/units/index.ts`）。
 > 資料、權限種子、API 與單元宣告都保留。
 >
-> **改為登入制＋後台開關（2026-12-18 定案，尚未實作）**：
+> **改為登入制＋後台開關（2026-12-18）**：
 > - **每家供應商一組帳號**（單元 26），由 NTI 在後台建立／停用。
 > - **每份下載檔可指定給一家，或全部供應商共用**（單元 14 加「對象」欄）；公告與規範不分對象，登入的供應商都看得到。
 > - **開關在 21 網站設定**（`supplier.enabled`），不再靠改程式碼上下架：
@@ -421,7 +421,7 @@
 - **社群**：Facebook／Instagram／YouTube／LinkedIn 網址（2026-11-05 客戶要求以 Instagram 取代 LinkedIn；2026-11-11 再加回 LinkedIn）（留空則前台不顯示該圖示）。
 - **首頁**：形象圖帶圖片 + Alt。
 - **信件**：報價通知收件者、聯絡通知收件者、密件副本（支援多組，逗號分隔，儲存時驗格式）。
-- **供應商專區**（2026-12-18 規劃）：開放開關 `supplier.enabled`（預設關閉）。開關的效果見 §4 單元 12 上方的說明。
+- **供應商專區**（2026-12-18）：開放開關 `supplier.enabled`（預設關閉）。開關的效果見 §4 單元 12 上方的說明。
 
 > **值從哪來**：種子（EF 的 `HasData`／`db/seed/130_site_setting.sql`）只建 15 個 key、值留 NULL；
 > 專案裡已有依據的 11 個值由 [`db/content/220_site_setting.sql`](../db/content/README.md) 匯入，
@@ -459,7 +459,7 @@
 
 > 操作紀錄（`AuditLog`）已於 2026-09-06 移出本期範圍，單元代號與權限碼 `audit.*` 沿用給信件紀錄。
 
-### 26 `supplier-account` 供應商帳號（2026-12-18 定案，尚未實作）
+### 26 `supplier-account` 供應商帳號（2026-12-18）
 
 做法對齊 23 管理員，NTI 一處學會兩處通用：
 
@@ -547,12 +547,12 @@ Slug 由標題自動產生、可手改；重複時擋下。已上架內容改 sl
 | 23 管理員與角色 | ✓ | — | — |
 | 24 信件紀錄 | ✓ | — | — |
 | 25 消息標籤 | ✓ 檢視／編輯／刪除 | ✓ 檢視／編輯 | ✓ 檢視 |
-| 26 供應商帳號（含下載紀錄）（規劃） | ✓ 檢視／編輯／刪除 | — | — |
+| 26 供應商帳號（含下載紀錄） | ✓ 檢視／編輯／刪除 | — | — |
 
 > 26 暫定只給超級管理員（管帳密，與 23 同級）。客戶指定的帳號管理人員若是內容編輯，再把 `supplier-account.view/edit` 開給 Editor。
-> 實作時種子 +3 列（173 → 176，SuperAdmin 84 → 87）。
+> 2026-12-18 種子 +3 列（173 → 176，SuperAdmin 84 → 87）。單元 14 的附屬端點（對象下拉、後台下載原檔、下載紀錄）沿用 `supplier-download.view`。
 
-權限碼 `{單元代號}.{view|edit|publish|delete|export}`，存於 `RolePermission`。上表逐格展開為種子列共 **173 列**（SuperAdmin 84／Editor 68／Viewer 21），見
+權限碼 `{單元代號}.{view|edit|publish|delete|export}`，存於 `RolePermission`。上表逐格展開為種子列共 **176 列**（SuperAdmin 87／Editor 68／Viewer 21），見
  [`db/seed/110_role_permission.sql`](../db/seed/110_role_permission.sql)；**本表為權限的權威來源**，[08-database.md §6.1](08-database.md) 僅為摘要。
 
 矩陣描述到、但原本未定代號的三項（2026-09-02 補）：

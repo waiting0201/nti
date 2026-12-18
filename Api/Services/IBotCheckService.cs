@@ -25,4 +25,5 @@ public static class BotCheckActions
     public const string Quote      = "quote";
     public const string Contact    = "contact";
     public const string AdminLogin = "admin_login";
+    public const string SupplierLogin = "supplier_login";
 }

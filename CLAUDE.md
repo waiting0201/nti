@@ -196,7 +196,7 @@ NTI/
   再重跑 `build-pages.mjs`，字典只補中文。`/en` 不經過替換，所以驗收閘不受影響。
   盤點還沒翻的字串：`node apps/web/scripts/extract-i18n.mjs`（細節見 apps/web/README〈雙語現況〉）。
 - **後台開發**：先讀 [docs/09-cms-admin.md](docs/09-cms-admin.md)（23 個單元、上傳尺寸總表、共用 UI 規則、權限矩陣）。
-  權限矩陣的權威展開在 [`db/seed/110_role_permission.sql`](db/README.md)（173 列）；
+  權限矩陣的權威展開在 [`db/seed/110_role_permission.sql`](db/README.md)（176 列）；
   `apps/admin/src/lib/permissions.ts` 與它一對一，數字對不上時開發模式的 console 會直接報錯。
 - 前端開發優先使用 `frontend-design` skill；改動後用 `run`／`verify` skill 驗證。
 - **版控與雙 remote（重要）**：git 無法對不同 remote 過濾路徑，因此用**兩條分支**分流：

@@ -4532,6 +4532,21 @@ namespace Nti.Api.Data.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionCode = "supplier-account.view"
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionCode = "supplier-account.edit"
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionCode = "supplier-account.delete"
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionCode = "page.view"
                         },
@@ -4672,7 +4687,7 @@ namespace Nti.Api.Data.Migrations
 
                     b.ToTable("SiteSetting", null, t =>
                         {
-                            t.HasCheckConstraint("CK_SiteSetting_Group", "[GroupName] IN ('Company','Social','Home','Mail')");
+                            t.HasCheckConstraint("CK_SiteSetting_Group", "[GroupName] IN ('Company','Social','Home','Mail','Supplier')");
                         });
 
                     b.HasData(
@@ -4803,6 +4818,14 @@ namespace Nti.Api.Data.Migrations
                             IsLocalized = false,
                             SortOrder = 70,
                             ValueType = "url"
+                        },
+                        new
+                        {
+                            SettingKey = "supplier.enabled",
+                            GroupName = "Supplier",
+                            IsLocalized = false,
+                            SortOrder = 10,
+                            ValueType = "bool"
                         });
                 });
 
@@ -5140,6 +5163,79 @@ namespace Nti.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Nti.Api.Models.Entities.SupplierAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("TokenVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Username")
+                        .HasName("UQ_SupplierAccount_Username");
+
+                    b.ToTable("SupplierAccount", (string)null);
+                });
+
             modelBuilder.Entity("Nti.Api.Models.Entities.SupplierDownload", b =>
                 {
                     b.Property<int>("Id")
@@ -5188,6 +5284,9 @@ namespace Nti.Api.Data.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<int?>("SupplierAccountId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2(0)");
 
@@ -5195,6 +5294,9 @@ namespace Nti.Api.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SupplierAccountId")
+                        .HasDatabaseName("IX_SupplierDownload_Account");
 
                     b.ToTable("SupplierDownload", (string)null);
                 });
@@ -5221,6 +5323,41 @@ namespace Nti.Api.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_SupplierDownloadI18n_Lang", "[Lang] IN ('zh','en')");
                         });
+                });
+
+            modelBuilder.Entity("Nti.Api.Models.Entities.SupplierDownloadLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("DownloadedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Ip")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(45)");
+
+                    b.Property<int>("SupplierAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SupplierDownloadId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SupplierAccountId", "DownloadedAt")
+                        .HasDatabaseName("IX_SupplierDownloadLog_Account");
+
+                    b.HasIndex("SupplierDownloadId", "DownloadedAt")
+                        .HasDatabaseName("IX_SupplierDownloadLog_Download");
+
+                    b.ToTable("SupplierDownloadLog", (string)null);
                 });
 
             modelBuilder.Entity("Nti.Api.Models.Entities.SupplierNotice", b =>
@@ -6299,6 +6436,15 @@ namespace Nti.Api.Data.Migrations
                         .HasConstraintName("FK_SolutionItemI18n_SolutionItem");
                 });
 
+            modelBuilder.Entity("Nti.Api.Models.Entities.SupplierDownload", b =>
+                {
+                    b.HasOne("Nti.Api.Models.Entities.SupplierAccount", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SupplierDownload_SupplierAccount");
+                });
+
             modelBuilder.Entity("Nti.Api.Models.Entities.SupplierDownloadI18n", b =>
                 {
                     b.HasOne("Nti.Api.Models.Entities.SupplierDownload", null)
@@ -6307,6 +6453,23 @@ namespace Nti.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_SupplierDownloadI18n_SupplierDownload");
+                });
+
+            modelBuilder.Entity("Nti.Api.Models.Entities.SupplierDownloadLog", b =>
+                {
+                    b.HasOne("Nti.Api.Models.Entities.SupplierAccount", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SupplierDownloadLog_Account");
+
+                    b.HasOne("Nti.Api.Models.Entities.SupplierDownload", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierDownloadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_SupplierDownloadLog_Download");
                 });
 
             modelBuilder.Entity("Nti.Api.Models.Entities.SupplierNotice", b =>

@@ -130,5 +130,16 @@ public static class UploadRules
 
         /// <summary>報價附件——下載限 <c>quote.download</c>（僅超管），本期不做病毒掃描（docs/09 §17）。</summary>
         public const string QuoteAttachments = "quote-attachments";
+
+        /// <summary>
+        /// 供應商下載檔（單元 14，2026-12-18）。只能經 <c>GET /supplier/downloads/{id}/file</c>
+        /// （供應商 token、對象相符）或後台 <c>GET /admin/supplier-download/{id}/file</c> 取得，
+        /// 公開的 <c>/files/media</c> 代理只開 <see cref="Media"/>，碰不到這裡。
+        /// </summary>
+        public const string SupplierFiles = "supplier-files";
     }
+
+    /// <summary>後台文件上傳要放進哪個容器：供應商下載檔另放私有容器，其餘都是 media。</summary>
+    public static string DocumentContainerFor(string unit) =>
+        unit == "supplier-download" ? Containers.SupplierFiles : Containers.Media;
 }

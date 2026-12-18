@@ -2,7 +2,7 @@
  * 單元設定的驗收閘，對應 docs/09-cms-admin.md §8 DoD：
  *   - 每個上傳欄位旁都顯示 §3 的建議尺寸提示文字
  *   - 每個圖片欄位都有中英 Alt
- *   - 權限矩陣展開後與 db/seed/110_role_permission.sql 的 173 列一致
+ *   - 權限矩陣展開後與 db/seed/110_role_permission.sql 的 176 列一致
  *   - 網站設定的固定 key 與多語旗標，與後端種子（Api/Data/Seed/SeedData.cs）一致
  *
  * 開發模式下 App.tsx 也會跑同一份檢查並印在 console；這支是給 CI／手動用的。
@@ -44,7 +44,7 @@ try {
     console.error('✗ ' + problems.join('\n✗ '))
     process.exitCode = 1
   } else {
-    console.log('✓ 每個上傳欄位都有 §3 提示、每個圖片欄位都有中英 Alt、權限矩陣 173 列、設定 key 與多語旗標與後端一致')
+    console.log('✓ 每個上傳欄位都有 §3 提示、每個圖片欄位都有中英 Alt、權限矩陣 176 列、設定 key 與多語旗標與後端一致')
   }
 } finally {
   await rm(dir, { recursive: true, force: true })

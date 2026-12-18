@@ -37,6 +37,13 @@ public sealed partial class AppRouter
             (_, ["admin", var unit, ..]) when ContentUnits.Contains(unit) =>
                 ContentPermission(method, unit, segments),
 
+            // ── 26 supplier-account（2026-12-18）：管帳密，暫定只給超管 ───
+            ("GET",            ["admin", "supplier-account", ..])            => PermissionCodes.SupplierAccountView,
+            ("POST",           ["admin", "supplier-account"])                => PermissionCodes.SupplierAccountEdit,
+            ("PUT",            ["admin", "supplier-account", _, "password"]) => PermissionCodes.SupplierAccountEdit,
+            ("PUT" or "PATCH", ["admin", "supplier-account", _])             => PermissionCodes.SupplierAccountEdit,
+            ("DELETE",         ["admin", "supplier-account", _])             => PermissionCodes.SupplierAccountDelete,
+
             // ── 15 page：29 筆固定頁不可新增；刪除僅超管（刪掉前台就沒有該頁的 SEO）──
             ("POST",           ["admin", "page", "upload"]) => PermissionCodes.PageEdit,
             ("GET",            ["admin", "page", ..])       => PermissionCodes.PageView,
@@ -140,7 +147,23 @@ public sealed partial class AppRouter
             _ when segments is ["admin", "job", ..]               => await Content(adminJobs, req, method, segments),
             _ when segments is ["admin", "supplier-notice", ..]   => await Content(adminSupplierNotices, req, method, segments),
             _ when segments is ["admin", "supplier-spec", ..]     => await Content(adminSupplierSpecs, req, method, segments),
+            // 14 的附屬端點（權限沿用 supplier-download.view，ContentPermission 的 GET 規則）：
+            // 「對象」下拉的帳號清單、後台下載原檔、單檔的下載紀錄。要排在 Content() 前面
+            ("GET", ["admin", "supplier-download", "accounts"])     => await adminSupplierDownloads.GetAccountOptionsAsync(req),
+            ("GET", ["admin", "supplier-download", var sdId, "file"]) => await adminSupplierDownloads.DownloadFileAsync(req, sdId),
+            ("GET", ["admin", "supplier-download", var sdId, "logs"]) => await adminSupplierDownloads.GetLogsAsync(req, sdId),
             _ when segments is ["admin", "supplier-download", ..] => await Content(adminSupplierDownloads, req, method, segments),
+
+            // ── 26 supplier-account ──────────────────────────────────────
+            ("GET",            ["admin", "supplier-account"])                 => await adminSupplierAccounts.GetListAsync(req),
+            ("GET",            ["admin", "supplier-account", var saId])       => await adminSupplierAccounts.GetByIdAsync(req, saId),
+            ("GET",            ["admin", "supplier-account", var saId, "downloads"])
+                                                                              => await adminSupplierAccounts.GetDownloadsAsync(req, saId),
+            ("POST",           ["admin", "supplier-account"])                 => await adminSupplierAccounts.CreateAsync(req),
+            ("PUT",            ["admin", "supplier-account", var saId, "password"])
+                                                                              => await adminSupplierAccounts.SetPasswordAsync(req, saId),
+            ("PUT" or "PATCH", ["admin", "supplier-account", var saId])       => await adminSupplierAccounts.UpdateAsync(req, saId),
+            ("DELETE",         ["admin", "supplier-account", var saId])       => await adminSupplierAccounts.DeleteAsync(req, saId),
 
             // ── 09 client：唯一沒有 i18n 側表的內容單元，另走一套 ────────
             ("GET",            ["admin", "client"])          => await adminClients.GetListAsync(req),
@@ -233,7 +256,8 @@ public sealed partial class AppRouter
             ("PUT",            [_, _, "sort"])              => await handler.SortAsync(req),
             ("POST",           [_, var unit, "upload"])     => await adminMedia.UploadAsync(req, unit),
             // 文件欄位（公告附件、供應商下載檔）另走一個端點：白名單與大小上限都跟圖片不同
-            ("POST",           [_, _, "upload-file"])       => await adminMedia.UploadFileAsync(req),
+            // 供應商下載檔另放私有容器 supplier-files（UploadRules.DocumentContainerFor）
+            ("POST",           [_, var docUnit, "upload-file"]) => await adminMedia.UploadFileAsync(req, docUnit),
             ("PATCH",          [_, _, var id, "publish"])   => await handler.PublishAsync(req, id),
             ("GET",            [_, _, var id])              => await handler.GetByIdAsync(req, id),
             ("POST",           [_, _]) when allowCreate     => await handler.CreateAsync(req),

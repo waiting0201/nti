@@ -684,6 +684,9 @@ function settings() {
     'mail.quote_notify_to': mail,
     'mail.contact_notify_to': mail,
     'mail.bcc': '',
+    // 供應商專區開關（2026-12-18）：預設關閉，客戶在後台開。空字串＝關，
+    // 所以 220_site_setting.sql 不會寫這一列（不覆蓋資料庫裡已開啟的值）。
+    'supplier.enabled': '',
   }
 }
 

@@ -44,11 +44,12 @@ export const UNITS: Unit[] = [
   content.client,
   content.facility,
   content.job,
-  // 12–14 供應商專區：2026-12-09 起前台暫時下架（Figma #40，apps/web/src/lib/hidden-routes.ts），
-  // 選單一併拿掉；資料、權限種子與單元宣告（rest.ts）都保留，重新開放時把這三行加回來即可。
-  // rest.supplierNotice,
-  // rest.supplierSpec,
-  // rest.supplierDownload,
+  // 12–14、26 供應商專區：2026-12-18 起前台改為登入制、由「21 網站設定」的開關決定開不開放；
+  // 後台這四個單元一律顯示（開放前要先能建帳號、放檔案），不受開關影響。
+  rest.supplierNotice,
+  rest.supplierSpec,
+  rest.supplierDownload,
+  rest.supplierAccount,
   rest.page,
   rest.redirect,
   rest.quote,
@@ -82,13 +83,13 @@ export function unitFields(unit: Unit): Field[] {
 export function validateUnits(): string[] {
   const problems: string[] = []
 
-  // 權限矩陣展開後應與 db/seed/110_role_permission.sql 的 173 列一致；
+  // 權限矩陣展開後應與 db/seed/110_role_permission.sql 的 176 列一致；
   // 對不上代表前後端對權限的認知已岔開，要先修正再往下做。
   const perm = permissionRowCount()
-  if (perm.SuperAdmin !== 84 || perm.Editor !== 68 || perm.Viewer !== 21) {
+  if (perm.SuperAdmin !== 87 || perm.Editor !== 68 || perm.Viewer !== 21) {
     problems.push(
       `權限矩陣與 db/seed/110_role_permission.sql 不一致：` +
-        `SuperAdmin ${perm.SuperAdmin}（應 84）／Editor ${perm.Editor}（應 68）／Viewer ${perm.Viewer}（應 21）`,
+        `SuperAdmin ${perm.SuperAdmin}（應 87）／Editor ${perm.Editor}（應 68）／Viewer ${perm.Viewer}（應 21）`,
     )
   }
 

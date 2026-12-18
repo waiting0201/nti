@@ -6,6 +6,9 @@ import { ROUTES } from '@/lib/routes'
 import { ZH_ONLY_ROUTES } from '@/lib/careers'
 import { HIDDEN_ROUTES } from '@/lib/hidden-routes'
 
+/** 登入後才有內容的頁：就算後台開放了也不列（供應商專區，見 lib/supplier-area.ts） */
+const LOGIN_ONLY_ROUTES: readonly string[] = ['/supplier-area']
+
 /**
  * sitemap.xml
  *
@@ -42,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const path of ROUTES) {
     if (noindex.has(PAGE_KEY_BY_PATH[path])) continue
     if (HIDDEN_ROUTES.includes(path)) continue // 暫時下架的頁（lib/hidden-routes.ts）
+    if (LOGIN_ONLY_ROUTES.includes(path)) continue // 登入制：頁面也是 noindex，與 sitemap 一致
     // 接了 CMS 時，mockup 的 12 篇示範消息會 301 到 `/news/{slug}`（見 middleware）——轉址的來源不該列在 sitemap
     if (hasApi && path.startsWith('/news-')) continue
     if (ZH_ONLY_ROUTES.includes(path)) {

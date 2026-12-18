@@ -80,6 +80,7 @@ var host = new HostBuilder()
         services.AddScoped<IFormMailService, FormMailService>();
         services.AddScoped<IRateLimitService, RateLimitService>();
         services.AddScoped<AdminTokenGuard>();
+        services.AddScoped<SupplierTokenGuard>();
         services.AddScoped<AdminLoginThrottle>();
         services.AddScoped<IQuoteNumberGenerator, QuoteNumberGenerator>();
 
@@ -150,6 +151,7 @@ var host = new HostBuilder()
         services.AddScoped<AdminSupplierNoticeHandler>();
         services.AddScoped<AdminSupplierSpecHandler>();
         services.AddScoped<AdminSupplierDownloadHandler>();
+        services.AddScoped<AdminSupplierAccountHandler>();
         services.AddScoped<AdminPageHandler>();
         services.AddScoped<AdminRedirectHandler>();
         services.AddScoped<AdminTagHandler>();

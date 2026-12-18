@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Field, HeadingTag, Locale } from '@/lib/types'
+import type { Field, HeadingTag, Locale, OptionSource } from '@/lib/types'
 import { Hint } from './ui'
 import { assetUrl } from '@/lib/asset'
 import * as api from '@/api/client'
@@ -62,6 +62,61 @@ export function categoryOptionLabel(c: Row): string {
   const name = String(c.i18n?.zh?.name ?? c.id)
   return c.isActive === false ? `${name}（已停用）` : name
 }
+
+/* ── 非同步選項來源（給 select 的 optionsSource 與清單篩選用） ──────────── */
+
+type SelectOption = { value: string; label: string }
+
+/**
+ * 選項來源登記表。新增來源：在 `OptionSource` 加代號、這裡補一個載入函式。
+ * 與分類快取同一個模式：模組內快取＋監聽者，資料被改動時呼叫 `invalidateOptionSource` 讓畫面重抓。
+ */
+const OPTION_SOURCES: Record<OptionSource, () => Promise<SelectOption[]>> = {
+  // 14 的「對象」：停用的帳號仍列出（檔案可能還掛著它），加註提醒不要再拿來掛新檔
+  supplierAccounts: async () =>
+    (await api.getSupplierAccountOptions()).map((a) => ({
+      value: a.id,
+      label: a.isActive ? a.companyName : `${a.companyName}（已停用）`,
+    })),
+}
+
+const optionCache = new Map<OptionSource, SelectOption[]>()
+const optionListeners = new Set<() => void>()
+
+/** 來源的資料被改動（例：26 新增／改名／刪除帳號）之後呼叫，掛著的下拉選單會重抓。 */
+export function invalidateOptionSource(source: OptionSource) {
+  optionCache.delete(source)
+  void OPTION_SOURCES[source]().then((opts) => {
+    optionCache.set(source, opts)
+    optionListeners.forEach((l) => l())
+  })
+}
+
+/** 載入中或讀取失敗回 `null`（呼叫端要區分「還沒到」與「真的沒有」）。 */
+export function useOptionSource(source: OptionSource | undefined): SelectOption[] | null {
+  const [, force] = useState(0)
+  useEffect(() => {
+    if (!source) return
+    const fn = () => force((n) => n + 1)
+    optionListeners.add(fn)
+    // 每次掛載都重抓一次：別的畫面可能剛改過資料，而且筆數很少
+    void OPTION_SOURCES[source]()
+      .then((opts) => {
+        optionCache.set(source, opts)
+        fn()
+      })
+      .catch(() => {
+        /* 讀取失敗：維持舊快取或 null，下拉只剩固定選項 */
+      })
+    return () => {
+      optionListeners.delete(fn)
+    }
+  }, [source])
+  return source ? (optionCache.get(source) ?? null) : null
+}
+
+/** `nullLabel` 選項在 select 裡的值（真正存進資料的是 `null`） */
+const NULL_OPTION = '__null__'
 
 /* ── 標籤快取（給 tags 型欄位用；與分類同一個模式）─────── */
 let tagCache: Row[] | null = null
@@ -341,17 +396,34 @@ function Uploader({
   field,
   value,
   onChange,
+  onDownload,
 }: {
   field: Field
   value: string
   onChange: (v: string) => void
+  onDownload?: () => Promise<void>
 }) {
+  const [downloading, setDownloading] = useState(false)
   const isImage = field.type === 'image'
   const [warn, setWarn] = useState('')
   /** 暫存檔的值是 `blob:…/{uuid}`，切不出原始檔名——選檔時記下來給下面顯示用。 */
   const [pickedName, setPickedName] = useState('')
 
-  const fileName = isPending(value) ? pickedName : value.split('/').pop() ?? ''
+  // 私有檔案（供應商下載檔）存的是容器裡的雜湊檔名，對人沒有意義——已存檔的不顯示它
+  const savedPrivate = Boolean(field.privateFile && value && !isPending(value))
+  const fileName = isPending(value) ? pickedName : savedPrivate ? '已上傳的檔案' : value.split('/').pop() ?? ''
+
+  const download = async () => {
+    if (!onDownload) return
+    setDownloading(true)
+    try {
+      await onDownload()
+    } catch (err) {
+      setWarn(err instanceof Error ? err.message : '下載失敗，請稍後再試。')
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   // 兩種欄位的白名單與上限都不同，對應後端的兩個端點（upload／upload-file）
   const extensions = isImage ? IMAGE_EXTENSIONS : DOCUMENT_EXTENSIONS
@@ -429,6 +501,11 @@ function Uploader({
             <button type="button" className="btn btn-sm" onClick={pick}>
               {value ? '更換' : '上傳'}
             </button>
+            {savedPrivate && onDownload && (
+              <button type="button" className="btn btn-sm" disabled={downloading} onClick={() => void download()}>
+                {downloading ? '下載中…' : '下載'}
+              </button>
+            )}
             {value && canRemove && (
               <button type="button" className="btn btn-sm btn-danger" onClick={remove}>
                 移除
@@ -550,14 +627,18 @@ export function FieldInput({
   value,
   onChange,
   error,
+  onDownload,
 }: {
   field: Field
   value: unknown
   onChange: (v: unknown) => void
   error?: string
+  /** 私有檔案欄位（`privateFile`）已存檔時的下載動作；沒給（新增中）就只顯示檔名 */
+  onDownload?: () => Promise<void>
 }) {
   const str = typeof value === 'string' ? value : value == null ? '' : String(value)
   const categories = useCategories(field.categoryType, str || undefined)
+  const sourceOptions = useOptionSource(field.optionsSource)
   const over = field.max ? str.length > field.max : false
 
   const label = (
@@ -586,7 +667,7 @@ export function FieldInput({
         return <RichText value={str} onChange={onChange} />
       case 'image':
       case 'file':
-        return <Uploader field={field} value={str} onChange={onChange} />
+        return <Uploader field={field} value={str} onChange={onChange} onDownload={onDownload} />
       case 'switch':
         return (
           <label className="switch">
@@ -595,17 +676,31 @@ export function FieldInput({
             <span style={{ fontSize: 12.5 }}>{value ? '開啟' : '關閉'}</span>
           </label>
         )
-      case 'select':
+      case 'select': {
+        const options =
+          field.options ??
+          (field.optionsSource ? (sourceOptions ?? []) : categories.map((c) => ({ value: c.id, label: categoryOptionLabel(c) })))
+        // null 是正式選項（nullLabel）；undefined／空字串才是「尚未選擇」
+        const current = field.nullLabel && value === null ? NULL_OPTION : str
         return (
-          <select value={str} onChange={(e) => onChange(e.target.value)}>
+          <select
+            value={current}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v === NULL_OPTION) onChange(null)
+              else onChange(field.numeric && v !== '' ? Number(v) : v)
+            }}
+          >
             <option value="">請選擇</option>
-            {(field.options ?? categories.map((c) => ({ value: c.id, label: categoryOptionLabel(c) }))).map((o) => (
+            {field.nullLabel && <option value={NULL_OPTION}>{field.nullLabel}</option>}
+            {options.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
             ))}
           </select>
         )
+      }
       case 'tags':
         return <TagPicker value={value} onChange={onChange} />
       case 'gallery':

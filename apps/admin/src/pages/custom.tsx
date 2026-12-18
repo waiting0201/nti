@@ -105,15 +105,24 @@ export function SettingPage() {
                   field={{
                     key: f.key,
                     label: f.label + (f.i18n ? `（${LOCALE_LABEL[locale]}）` : ''),
-                    type: f.type,
+                    // bool 設定存字串 'true'／'false'，畫面上是開關
+                    type: f.type === 'bool' ? 'switch' : f.type,
                     hint: f.hint,
                     i18n: f.i18n,
                   }}
-                  value={read(f.key, f.i18n)}
-                  onChange={(v) => set(f.key, String(v ?? ''), f.i18n)}
+                  value={f.type === 'bool' ? read(f.key) === 'true' : read(f.key, f.i18n)}
+                  onChange={(v) => set(f.key, f.type === 'bool' ? (v ? 'true' : 'false') : String(v ?? ''), f.i18n)}
                 />
               ))}
             </fieldset>
+            {g.title === '供應商專區' && (
+              <Notice kind="info">
+                開啟後，前台才會出現「供應商專區」（頁尾那一欄與 /supplier-area），供應商也才能登入；
+                關閉時前台看不到、供應商無法登入，已登入的也會被擋下。
+                後台的 12 供應商公告、13 規格與要求、14 下載專區、26 供應商帳號<b>一律可以編輯</b>，
+                建議先把帳號與檔案備好再開放。儲存後重新整理前台即生效，不需要重新部署。
+              </Notice>
+            )}
           </div>
         </div>
       ))}
@@ -518,6 +527,7 @@ const MATRIX_ROWS: Array<{ label: string; codes: string[] }> = [
 
   { label: '23 管理員與角色', codes: ['admin.edit'] },
   { label: '24 信件紀錄', codes: ['audit.view'] },
+  { label: '26 供應商帳號（含下載紀錄）', codes: ['supplier-account.edit'] },
 ]
 
 type Draft = {

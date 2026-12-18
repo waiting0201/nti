@@ -108,22 +108,22 @@ export const MANUAL_SEED: Record<string, Row[]> = {
 
   'supplier-download': [
     {
-      id: '1', sortOrder: 10, isPublished: true,
+      id: '1', sortOrder: 10, isPublished: true, supplierAccountId: null,
       file: '/files/supplier-handbook-2026.pdf', fileMeta: 'PDF｜2.4 MB', downloadCount: 148,
       i18n: bi({ displayName: '供應商作業手冊 2026（中文）' }, { displayName: 'Supplier Handbook 2026 (EN)' }),
     },
     {
-      id: '2', sortOrder: 20, isPublished: true,
+      id: '2', sortOrder: 20, isPublished: true, supplierAccountId: null,
       file: '/files/board-spec-2026.xlsx', fileMeta: 'XLSX｜318 KB', downloadCount: 92,
       i18n: bi({ displayName: '紙板規格對照表' }, { displayName: 'Board Specification Sheet' }),
     },
     {
-      id: '3', sortOrder: 30, isPublished: true,
+      id: '3', sortOrder: 30, isPublished: true, supplierAccountId: null,
       file: '/files/esg-data-template.xlsx', fileMeta: 'XLSX｜204 KB', downloadCount: 37,
       i18n: bi({ displayName: 'ESG 數據申報範本' }, { displayName: 'ESG Data Reporting Template' }),
     },
     {
-      id: '4', sortOrder: 40, isPublished: false,
+      id: '4', sortOrder: 40, isPublished: false, supplierAccountId: 1,
       file: '/files/coa-format.docx', fileMeta: 'DOCX｜96 KB', downloadCount: 0,
       i18n: bi({ displayName: '批次 COA 格式說明' }, { displayName: 'Batch COA Format Guide' }),
     },
@@ -234,6 +234,13 @@ export const MANUAL_SEED: Record<string, Row[]> = {
     { id: '6', name: '許哲瑋', email: 'chewei.hsu@example.com.tw', company: '瑋昇實業', phone: '05-2233445', message: '詢問 UV 印刷的最小起訂量。', status: 'New', assignee: '', internalNote: '', submittedAt: '2026-09-01T23:48:00Z' },
   ],
 
+  // 26 供應商帳號（示意）：第一家擁有 14 的「批次 COA 格式說明」專屬檔
+  supplierAccount: [
+    { id: '1', username: 'beta-ink', companyName: 'Beta 油墨', contactName: '陳小姐', email: 'sales@beta-ink.example.com', note: '主要供應油墨，年度評鑑 A 級。', isActive: true, lastLoginAt: '2026-12-10T03:20:00Z' },
+    { id: '2', username: 'acme-paper', companyName: 'Acme 紙業', contactName: '', email: '', note: '', isActive: true, lastLoginAt: null },
+    { id: '3', username: 'old-vendor', companyName: '舊合作廠商（已停用）', contactName: '', email: '', note: '2026 年起不再合作，保留紀錄。', isActive: false, lastLoginAt: '2026-03-02T01:00:00Z' },
+  ],
+
   adminUser: [
     { id: '1', username: 'tim', email: 'tim@nti-printing.com', displayName: 'Tim（系統管理）', role: 'SuperAdmin', isActive: true, lastLoginAt: '2026-09-02T00:41:00Z' },
     { id: '2', username: 'sinting.wang', email: 'sinting.wang@nti-printing.com', displayName: '王思婷', role: 'Editor', isActive: true, lastLoginAt: '2026-09-01T06:20:00Z' },
@@ -246,7 +253,7 @@ export const MANUAL_SEED: Record<string, Row[]> = {
 export type SettingField = {
   key: string
   label: string
-  type: 'text' | 'textarea' | 'email-list' | 'image' | 'url' | 'embed'
+  type: 'text' | 'textarea' | 'email-list' | 'image' | 'url' | 'embed' | 'bool'
   i18n?: boolean
   hint?: string
   altKey?: string
@@ -289,6 +296,19 @@ export const SETTING_GROUPS: Array<{ title: string; fields: SettingField[] }> = 
       { key: 'mail.quote_notify_to', label: '報價通知收件者', type: 'email-list', hint: '多組請用逗號分隔' },
       { key: 'mail.contact_notify_to', label: '聯絡通知收件者', type: 'email-list', hint: '多組請用逗號分隔' },
       { key: 'mail.bcc', label: '密件副本', type: 'email-list', hint: '多組請用逗號分隔' },
+    ],
+  },
+  {
+    // 2026-12-18：供應商專區改為登入制，開關在這裡。值存 'true'／'false'（空＝關）；
+    // 前台只在開啟時顯示 /supplier-area 與頁尾那一欄，關閉時供應商也無法登入
+    title: '供應商專區',
+    fields: [
+      {
+        key: 'supplier.enabled',
+        label: '開放供應商專區',
+        type: 'bool',
+        hint: '開啟後，前台才會出現「供應商專區」（頁尾那一欄與 /supplier-area），供應商也才能登入。關閉時前台看不到、也無法登入；後台的 12 供應商公告、13 規格與要求、14 下載專區、26 供應商帳號不受影響，隨時可以先備好內容再開放。',
+      },
     ],
   },
 ]

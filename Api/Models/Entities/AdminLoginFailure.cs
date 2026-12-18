@@ -12,7 +12,7 @@ namespace Nti.Api.Models.Entities;
 public sealed class AdminLoginFailure
 {
     public long     Id          { get; set; }
-    public string   Kind        { get; set; } = null!;   // Login|ChangePassword
+    public string   Kind        { get; set; } = null!;   // Login|ChangePassword|SupplierLogin
     public string?  SourceIp    { get; set; }
     public string   Username    { get; set; } = null!;
     public DateTime AttemptedAt { get; set; }
@@ -22,4 +22,7 @@ public static class AdminLoginFailureKinds
 {
     public const string Login          = "Login";
     public const string ChangePassword = "ChangePassword";
+
+    /// <summary>供應商登入（2026-12-18）：與後台登入分開計數，互不佔配額。</summary>
+    public const string SupplierLogin  = "SupplierLogin";
 }

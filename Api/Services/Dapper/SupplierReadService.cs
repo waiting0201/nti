@@ -10,13 +10,14 @@ public interface ISupplierReadService
     Task<IEnumerable<SupplierNoticeDto>> GetNoticesAsync(string lang, int? categoryId);
     Task<PagedResult<SupplierNoticeDto>> GetNoticesPagedAsync(string lang, int? categoryId, Paging paging);
     Task<IEnumerable<SupplierSpecDto>> GetSpecsAsync(string lang);
-    Task<IEnumerable<SupplierDownloadDto>> GetDownloadsAsync(string lang);
-    Task<SupplierDownloadDto?> GetDownloadAsync(string lang, int id);
-    Task<bool> IncrementDownloadCountAsync(int id);
+    Task<IEnumerable<SupplierDownloadDto>> GetDownloadsAsync(string lang, int accountId);
+    Task<SupplierDownloadDto?> GetDownloadAsync(string lang, int id, int accountId);
+    Task RecordDownloadAsync(int id, int accountId, string? ip);
+    Task<SupplierMeDto?> GetMeAsync(int accountId);
 }
 
 /// <summary>
-/// 供應商專區（後台單元 12／13／14）。三個單元共用一支 ReadService——
+/// 供應商專區（後台單元 12／13／14，2026-12-18 起要登入）。三個單元共用一支 ReadService——
 /// 它們在前台是同一頁的三個區塊，分三支只會讓 Handler 多注入兩個相依。
 /// </summary>
 public sealed class SupplierReadService(IDbConnection db) : ISupplierReadService
@@ -54,12 +55,16 @@ public sealed class SupplierReadService(IDbConnection db) : ISupplierReadService
         """;
 
     // ── 14 supplier-download ──────────────────────────────────────────────
+    // 2026-12-18 起要登入：只回「全部共用」與「對象＝本帳號」的檔案（docs/04 §3.5）。
+    // 別家的專屬檔案在這裡就濾掉，handler 不必再判斷——查不到就是 404。
     private static readonly string DownloadSelect = $"""
         SELECT d.Id, d.FilePath, d.FileExt, d.FileSizeBytes,
-               d.DownloadCount, d.SortOrder, i.Name
+               d.DownloadCount, d.SortOrder, i.Name,
+               CAST(CASE WHEN d.SupplierAccountId IS NULL THEN 1 ELSE 0 END AS bit) AS Shared
         FROM SupplierDownload d
         INNER JOIN SupplierDownloadI18n i ON i.SupplierDownloadId = d.Id AND i.Lang = @Lang
         WHERE {Common.Sql.PublicFlag("d")}
+          AND (d.SupplierAccountId IS NULL OR d.SupplierAccountId = @AccountId)
         """;
 
     public async Task<IEnumerable<SupplierNoticeDto>> GetNoticesAsync(string lang, int? categoryId) =>
@@ -79,29 +84,38 @@ public sealed class SupplierReadService(IDbConnection db) : ISupplierReadService
     public async Task<IEnumerable<SupplierSpecDto>> GetSpecsAsync(string lang) =>
         await db.QueryAsync<SupplierSpecDto>(SpecSql, new { Lang = lang });
 
-    public async Task<IEnumerable<SupplierDownloadDto>> GetDownloadsAsync(string lang) =>
-        await db.QueryAsync<SupplierDownloadDto>($"{DownloadSelect} ORDER BY d.SortOrder, d.Id", new { Lang = lang });
+    public async Task<IEnumerable<SupplierDownloadDto>> GetDownloadsAsync(string lang, int accountId) =>
+        await db.QueryAsync<SupplierDownloadDto>($"{DownloadSelect} ORDER BY d.SortOrder, d.Id",
+            new { Lang = lang, AccountId = accountId });
 
-    public async Task<SupplierDownloadDto?> GetDownloadAsync(string lang, int id) =>
+    public async Task<SupplierDownloadDto?> GetDownloadAsync(string lang, int id, int accountId) =>
         await db.QuerySingleOrDefaultAsync<SupplierDownloadDto>(
-            $"{DownloadSelect} AND d.Id = @Id", new { Lang = lang, Id = id });
+            $"{DownloadSelect} AND d.Id = @Id", new { Lang = lang, Id = id, AccountId = accountId });
+
+    public async Task<SupplierMeDto?> GetMeAsync(int accountId) =>
+        await db.QuerySingleOrDefaultAsync<SupplierMeDto>(
+            "SELECT Id, Username, CompanyName FROM SupplierAccount WHERE Id = @Id AND IsDeleted = 0",
+            new { Id = accountId });
 
     /// <summary>
-    /// 累計下載次數（<c>POST /supplier/downloads/{id}/hit</c>）。
+    /// 記一筆下載（<c>GET /supplier/downloads/{id}/file</c> 取檔成功前）：次數 +1、寫 <c>SupplierDownloadLog</c>。
     /// <para>
-    /// ⚠ 這是本 ReadService 唯一的寫入，而且是刻意的例外：它是純計數器、
-    /// 不碰稽核欄位也不需要交易，走 EF 會為了 +1 而載入整個 entity。
-    /// 任何有業務語意的寫入仍一律走 <c>AppDbContext</c>（docs/10 §3.2 鐵律 2）。
+    /// ⚠ 本 ReadService 唯一的寫入，刻意的例外：純計數與附加紀錄，不碰稽核欄位，
+    /// 走 EF 會為了 +1 載入整個 entity。有業務語意的寫入仍一律走 <c>AppDbContext</c>（docs/10 §3.2 鐵律 2）。
+    /// 兩句包在同一個批次裡，次數與明細不會一邊有一邊沒有。
     /// </para>
     /// </summary>
-    public async Task<bool> IncrementDownloadCountAsync(int id)
+    public async Task RecordDownloadAsync(int id, int accountId, string? ip)
     {
         const string sql = """
-            UPDATE SupplierDownload
-            SET DownloadCount = DownloadCount + 1
-            WHERE Id = @Id AND IsDeleted = 0 AND IsPublished = 1
+            SET XACT_ABORT ON;
+            BEGIN TRAN;
+            UPDATE SupplierDownload SET DownloadCount = DownloadCount + 1 WHERE Id = @Id;
+            INSERT INTO SupplierDownloadLog (SupplierDownloadId, SupplierAccountId, DownloadedAt, Ip)
+            VALUES (@Id, @AccountId, @Now, @Ip);
+            COMMIT;
             """;
 
-        return await db.ExecuteAsync(sql, new { Id = id }) > 0;
+        await db.ExecuteAsync(sql, new { Id = id, AccountId = accountId, Now = Clock.UtcNow, Ip = ip });
     }
 }

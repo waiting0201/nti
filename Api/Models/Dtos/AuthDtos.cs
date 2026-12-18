@@ -38,3 +38,12 @@ public sealed class ChangePasswordDto
     public string? CurrentPassword { get; set; }
     public string? NewPassword     { get; set; }
 }
+
+/// <summary>供應商登入成功的回應（docs/04 §3.5）。</summary>
+public sealed class SupplierAuthTokenDto
+{
+    public string AccessToken      { get; set; } = null!;
+    public int    ExpiresInMinutes { get; set; }
+    public string CompanyName      { get; set; } = null!;
+    public string Username         { get; set; } = null!;
+}

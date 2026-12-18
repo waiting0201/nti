@@ -51,6 +51,11 @@ export function discardPending(value: unknown): void {
   URL.revokeObjectURL(value)
 }
 
+/** 暫存檔的原始檔案（取副檔名與大小用）；不是暫存檔回 undefined。 */
+export function pendingFile(value: unknown): File | undefined {
+  return typeof value === 'string' ? pending.get(value)?.file : undefined
+}
+
 /** 這個值是不是還沒上傳的暫存檔。 */
 export function isPending(value: unknown): boolean {
   return typeof value === 'string' && pending.has(value)

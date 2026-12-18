@@ -146,6 +146,8 @@ export async function list(unit: string, q: ListQuery = {}): Promise<ListResult>
   params.set('page', String(q.page ?? 1))
   params.set('pageSize', String(q.pageSize ?? 20))
   if (q.categoryId) params.set('categoryId', q.categoryId)
+  // 14 下載專區的「對象」篩選：shared＝全部供應商共用，其餘是帳號 id
+  if (q.supplierAccountId) params.set('supplierAccountId', q.supplierAccountId)
   if (q.status && q.status !== 'all') params.set('status', q.status)
   // 搜尋交給後端（04-api §3.4 的 keyword）：清單是分頁的，在前端過濾只會搜到當頁那 20 筆
   if (q.keyword) params.set('keyword', q.keyword)
@@ -422,4 +424,170 @@ export async function updateAdmin(id: string, patch: AdminPatch): Promise<void> 
 
 export async function deleteAdmin(id: string): Promise<void> {
   await api.delete(`/admin/admin/${id}`)
+}
+
+// ── 26 supplier-account：供應商帳號 ───────────────────────────────────────
+/**
+ * 與 23 管理員同一個做法（不走泛用的 list/create/save）：新增時要一併指定密碼、
+ * 重設密碼另有端點、編輯頁還要帶專屬檔案與下載紀錄。權限 `supplier-account.*`，僅超級管理員。
+ */
+export type SupplierAccountRow = {
+  id: string
+  username: string
+  companyName: string
+  contactName: string | null
+  email: string | null
+  isActive: boolean
+  lastLoginAt: string | null
+  /** 專屬檔案數（對象＝本帳號；共用檔不算） */
+  fileCount: number
+  /** 這個帳號的下載次數（含共用檔） */
+  downloadCount: number
+  lastDownloadAt: string | null
+}
+
+/** 編輯頁下方列出的專屬檔案；每一筆連到單元 14 的編輯頁 */
+export type SupplierAccountFile = {
+  id: string
+  name: string
+  fileExt: string
+  fileSizeBytes: number
+  downloadCount: number
+  isPublished: boolean
+}
+
+export type SupplierAccountDetail = Omit<SupplierAccountRow, 'fileCount' | 'downloadCount' | 'lastDownloadAt'> & {
+  note: string | null
+  files: SupplierAccountFile[]
+}
+
+/** 新增：帳號建立後唯讀；密碼由建立者當場指定，系統不寄信 */
+export type SupplierAccountDraft = {
+  username: string
+  password: string
+  companyName: string
+  contactName?: string
+  email?: string
+  note?: string
+  isActive: boolean
+}
+
+/** 編輯：只送有改的欄位。清空要送空字串——null 在後端是「這次沒改」 */
+export type SupplierAccountPatch = {
+  companyName?: string
+  contactName?: string
+  email?: string
+  note?: string
+  isActive?: boolean
+}
+
+export type SupplierAccountQuery = { page?: number; pageSize?: number; keyword?: string; status?: 'active' | 'inactive' | '' }
+
+/** 14 下載專區「對象」下拉與清單篩選的來源（權限沿用 supplier-download.view，編輯也讀得到） */
+export type SupplierAccountOption = { id: string; companyName: string; username: string; isActive: boolean }
+
+/** 帳號編輯頁的下載紀錄：含共用檔（shared） */
+export type SupplierAccountDownloadLog = { downloadedAt: string; fileName: string; shared: boolean; ip: string | null }
+
+/** 單一檔案的下載紀錄（14 的編輯頁） */
+export type SupplierFileLog = {
+  id: string
+  downloadedAt: string
+  ip: string | null
+  supplierAccountId: string
+  companyName: string
+  username: string
+}
+
+export type Paged<T> = { items: T[]; total: number }
+
+type ApiPaged<T> = { items: T[]; totalCount: number }
+
+export async function listSupplierAccounts(q: SupplierAccountQuery = {}): Promise<Paged<SupplierAccountRow>> {
+  const params = new URLSearchParams({ page: String(q.page ?? 1), pageSize: String(q.pageSize ?? 20) })
+  if (q.keyword?.trim()) params.set('keyword', q.keyword.trim())
+  if (q.status) params.set('status', q.status)
+  const data = await api.get<ApiPaged<Omit<SupplierAccountRow, 'id'> & { id: number }>>(`/admin/supplier-account?${params}`)
+  return { items: data.items.map((r) => ({ ...r, id: String(r.id) })), total: data.totalCount }
+}
+
+export async function getSupplierAccount(id: string): Promise<SupplierAccountDetail | undefined> {
+  try {
+    const d = await api.get<Omit<SupplierAccountDetail, 'id' | 'files'> & { id: number; files: Array<Omit<SupplierAccountFile, 'id'> & { id: number }> }>(
+      `/admin/supplier-account/${id}`,
+    )
+    return { ...d, id: String(d.id), files: (d.files ?? []).map((f) => ({ ...f, id: String(f.id) })) }
+  } catch {
+    return undefined
+  }
+}
+
+export async function createSupplierAccount(draft: SupplierAccountDraft): Promise<{ id: string }> {
+  const created = await api.post<{ id: number }>('/admin/supplier-account', draft)
+  return { id: String(created.id) }
+}
+
+export async function updateSupplierAccount(id: string, patch: SupplierAccountPatch): Promise<void> {
+  await api.patch(`/admin/supplier-account/${id}`, patch)
+}
+
+/** 重設密碼：立刻生效，系統不寄信；新密碼由操作者當面轉交 */
+export async function setSupplierAccountPassword(id: string, password: string): Promise<void> {
+  await api.put(`/admin/supplier-account/${id}/password`, { password })
+}
+
+/** 底下還有專屬檔案時後端回 409，訊息已寫明原因，由呼叫端原文顯示 */
+export async function deleteSupplierAccount(id: string): Promise<void> {
+  await api.delete(`/admin/supplier-account/${id}`)
+}
+
+export async function listSupplierAccountDownloads(id: string, page = 1, pageSize = 10): Promise<Paged<SupplierAccountDownloadLog>> {
+  const data = await api.get<ApiPaged<SupplierAccountDownloadLog>>(
+    `/admin/supplier-account/${id}/downloads?page=${page}&pageSize=${pageSize}`,
+  )
+  return { items: data.items, total: data.totalCount }
+}
+
+export async function getSupplierAccountOptions(): Promise<SupplierAccountOption[]> {
+  const rows = await api.get<Array<Omit<SupplierAccountOption, 'id'> & { id: number }>>('/admin/supplier-download/accounts')
+  return rows.map((r) => ({ ...r, id: String(r.id) }))
+}
+
+export async function listSupplierDownloadLogs(id: string, page = 1, pageSize = 10): Promise<Paged<SupplierFileLog>> {
+  const data = await api.get<ApiPaged<Omit<SupplierFileLog, 'id' | 'supplierAccountId'> & { id: number; supplierAccountId: number }>>(
+    `/admin/supplier-download/${id}/logs?page=${page}&pageSize=${pageSize}`,
+  )
+  return {
+    items: data.items.map((r) => ({ ...r, id: String(r.id), supplierAccountId: String(r.supplierAccountId) })),
+    total: data.totalCount,
+  }
+}
+
+/**
+ * 從後台下載供應商檔案。檔案在私有容器，沒有公開網址，只能帶 JWT 取回再存檔
+ * （與報價附件同一個做法）。檔名取自後端的 Content-Disposition（含中文的 `filename*`）。
+ */
+export async function downloadSupplierFile(id: string): Promise<void> {
+  const res = await api.get<Response>(`/admin/supplier-download/${id}/file`)
+  const disposition = res.headers.get('content-disposition') ?? ''
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1]
+  const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1]
+  let name = plain ?? `supplier-file-${id}`
+  if (utf8) {
+    try {
+      name = decodeURIComponent(utf8)
+    } catch {
+      /* 解不開就用 ASCII 版 */
+    }
+  }
+
+  const url = URL.createObjectURL(await res.blob())
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  }
 }

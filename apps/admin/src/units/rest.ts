@@ -55,21 +55,47 @@ export const supplierDownload: Unit = {
   title: '下載專區',
   group: '供應商',
   phase: 'P4',
-  frontend: '供應商專區 下載區',
+  frontend: '供應商專區 下載區（登入後才看得到）',
+  note: '檔案放在私有空間，沒有公開網址：只有「對象」選定的那一家供應商（選「全部供應商共用」則是所有供應商）登入後才看得到、下載得到。這裡的下載鈕與下載紀錄都在後台，供應商前台的下載另計入紀錄。',
   sortable: true,
   hasStatus: true,
+  // 清單依對象篩選：全部／全部供應商共用／某一家（API 的 supplierAccountId=shared|{id}）
+  targetFilter: { source: 'supplierAccounts', sharedLabel: '全部供應商共用' },
   fields: [
-    { key: 'file', label: '檔案', type: 'file', required: true, hint: HINT.supplierDownload, side: 'neutral' },
+    // 對象沒有預設值：新增時一定要明確選一個，避免沒注意就變成全部共用（存 null）
+    { key: 'supplierAccountId', label: '對象', type: 'select', required: true, side: 'neutral',
+      optionsSource: 'supplierAccounts', nullLabel: '全部供應商共用', numeric: true,
+      hint: '選某一家＝只有那一家登入後看得到；選「全部供應商共用」＝所有供應商登入後都看得到。帳號請先到「26 供應商帳號」建立' },
+    { key: 'file', label: '檔案', type: 'file', required: true, privateFile: true, hint: HINT.supplierDownload, side: 'neutral' },
     { key: 'fileMeta', label: '檔案類型／大小', type: 'readonly', side: 'neutral', hint: '上傳時自動帶入，前台顯示 PDF｜2.4 MB' },
     { key: 'displayName', label: '顯示名稱', type: 'text', i18n: true, required: true, side: 'locale', placeholder: 'Supplier Handbook 2026 (EN)' },
     { key: 'downloadCount', label: '下載次數', type: 'readonly', side: 'neutral' },
   ],
   columns: [
     { key: 'displayName', label: '顯示名稱' },
+    { key: 'supplierAccountId', label: '對象', render: 'supplier', width: '160px' },
     { key: 'fileMeta', label: '檔案', width: '150px' },
     { key: 'downloadCount', label: '下載次數', width: '100px' },
     ...statusColumns,
   ],
+}
+
+/**
+ * 26 供應商帳號（2026-12-18）：做法對齊 23 管理員——自訂畫面（pages/supplier.tsx），
+ * 帳密由 NTI 當場轉交、系統不寄信。權限 `supplier-account.*` 暫定只給超級管理員。
+ * 編輯頁另列這家的專屬檔案與下載紀錄。
+ */
+export const supplierAccount: Unit = {
+  code: 'supplier-account',
+  no: '26',
+  title: '供應商帳號',
+  group: '供應商',
+  phase: 'P4',
+  frontend: '供應商專區 登入',
+  note: '每家供應商一組帳號。帳號建立後不能改；停用＝立即無法登入。底下還有專屬檔案的帳號不能刪除，要保留紀錄就用「停用」。',
+  custom: true,
+  fields: [],
+  columns: [],
 }
 
 /* ── 頁面／SEO 15–16 ────────────────────────────────────── */

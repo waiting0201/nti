@@ -40,10 +40,6 @@ public sealed partial class AppRouter
             ("GET",  ["industry-trends", _]) or
             ("GET",  ["industry-trends", _, "moved"]) or
             ("GET",  ["careers"]) or
-            ("GET",  ["supplier", "notices"]) or
-            ("GET",  ["supplier", "specs"]) or
-            ("GET",  ["supplier", "downloads"]) or
-            ("POST", ["supplier", "downloads", _, "hit"]) or
             ("GET",  ["pages"]) or
             ("GET",  ["pages", _]) or
             ("GET",  ["redirects", "lookup"]) or
@@ -57,7 +53,25 @@ public sealed partial class AppRouter
             ("POST", ["contacts"]) or
 
             // 後台登入。改密碼不在這裡——它需要有效的後台 token（見 IsAdminAuthRoute）
-            ("POST", ["auth", "admin", "login"]);
+            ("POST", ["auth", "admin", "login"]) or
+
+            // 供應商登入（docs/04 §3.5）。專區的其他端點要供應商 token，見 IsSupplierRoute
+            ("POST", ["auth", "supplier", "login"]);
+
+    /// <summary>
+    /// 需要<b>供應商</b> token（audience <c>nti-supplier</c>）的路由（docs/04 §3.5，2026-12-18）。
+    /// <para>
+    /// 原本這四支在公開白名單裡（任何人都看得到公告、下載得到檔案）；客戶決定改登入制後
+    /// 整組搬到這裡。後台 token 打這裡、供應商 token 打 <c>/admin/*</c> 都會因 audience 不符而 401。
+    /// </para>
+    /// </summary>
+    private static bool IsSupplierRoute(string method, string[] segments) =>
+        (method, segments) is
+            ("GET", ["supplier", "me"]) or
+            ("GET", ["supplier", "notices"]) or
+            ("GET", ["supplier", "specs"]) or
+            ("GET", ["supplier", "downloads"]) or
+            ("GET", ["supplier", "downloads", _, "file"]);
 
     /// <summary>
     /// 需要**後台** token 但不需要任何權限碼的路由。
@@ -100,11 +114,13 @@ public sealed partial class AppRouter
             ("GET",  ["industry-trends", var trendSlug, "moved"]) => await trends.GetMovedAsync(req, trendSlug),
             ("GET",  ["careers"])                 => await jobs.GetListAsync(req),
 
-            // ── 供應商專區 ────────────────────────────────────────────────
+            // ── 供應商專區（要供應商 token，見 IsSupplierRoute）─────────────
+            ("GET",  ["supplier", "me"])          => await supplier.GetMeAsync(req),
             ("GET",  ["supplier", "notices"])     => await supplier.GetNoticesAsync(req),
             ("GET",  ["supplier", "specs"])       => await supplier.GetSpecsAsync(req),
             ("GET",  ["supplier", "downloads"])   => await supplier.GetDownloadsAsync(req),
-            ("POST", ["supplier", "downloads", var id, "hit"]) => await supplier.HitDownloadAsync(req, id),
+            ("GET",  ["supplier", "downloads", var id, "file"]) => await supplier.DownloadFileAsync(req, id),
+            ("POST", ["auth", "supplier", "login"]) => await auth.SupplierLoginAsync(req),
 
             // ── 頁面 SEO 與全站設定 ───────────────────────────────────────
             ("GET",  ["pages"])                   => await pages.GetIndexabilityAsync(req),

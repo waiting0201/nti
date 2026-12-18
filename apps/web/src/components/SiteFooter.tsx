@@ -5,6 +5,7 @@ import { T } from '@/lib/t'
 import { withLocale, type Locale } from '@/lib/i18n'
 import { mediaUrl } from '@/lib/media'
 import { getSettingMap, telHref } from '@/lib/site-settings'
+import { supplierEnabled } from '@/lib/supplier-area'
 
 /**
  * 四個社群圖示。路徑與尺寸逐字取自 mockup，只有 `href` 改成吃網站設定。
@@ -101,7 +102,18 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               </>
             )}
           </div>
-          {/* 供應商專區（/supplier-area）2026-12-09 起暫時下架，見 lib/hidden-routes.ts */}
+          {/*
+            供應商專區（登入制）：後台「網站設定」supplier.enabled 為 true 才出現這一欄，
+            關閉（或沒接 CMS）就是三欄。2026-12-09 先拿掉、2026-12-18 改為隨開關顯示。
+          */}
+          {supplierEnabled(settings) && (
+            <div className="fcol">
+              <span className="ftitle">Supplier Area</span>{' '}
+              <A href={l('/supplier-area')}>Supplier Announcement</A>{' '}
+              <A href={l('/supplier-area')}>Specifications &amp; Requirements</A>{' '}
+              <A href={l('/supplier-area')}>Download Area</A>
+            </div>
+          )}
           <div className="fcol">
             <span className="ftitle">Get in Touch</span>{' '}
             <a href={telHref(phone)}>{phone}</a>{' '}

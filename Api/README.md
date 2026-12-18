@@ -59,8 +59,11 @@ Api/
    一律 403（不是放行）。新增後台端點時要同時補路由表與權限表兩處。
    同理，前台新端點若沒補進 `AppRouter.Public.cs` 的 `IsPublicRoute`，會直接回 404。
 
-2. **只有後台需要 token。** 前台全站匿名（會員系統 2026-09-06 移出範圍），
-   token 只有 `nti-admin` 一種 audience。
+2. **兩種 token，互不通用。** 後台是 `nti-admin`；供應商專區（2026-12-18）是 `nti-supplier`，
+   路由登記在 `AppRouter.Public.cs` 的 `IsSupplierRoute`，每個請求由 `SupplierTokenGuard` 檢查
+   帳號仍啟用、token 版本一致、專區開關（`SiteSetting` 的 `supplier.enabled`）開著。
+   其餘前台全站匿名（一般會員系統 2026-09-06 移出範圍）。
+   供應商下載檔在私有容器 `supplier-files`，不經公開的 `/files/media` 代理。
 
 3. **camelCase 要設兩處。** `Program.cs` 的 `Configure<JsonOptions>`（回應）與
    `ConfigureHttpJsonOptions`（`ReadFromJsonAsync`）少設一邊，就會出現半邊 PascalCase。

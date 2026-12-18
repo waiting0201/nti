@@ -46,6 +46,9 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
     /// </summary>
     protected virtual Task SaveRelationsAsync(int id, JsonObject body) => Task.CompletedTask;
 
+    /// <summary>清單的額外篩選（關鍵字以外）。目前只有 14 supplier-download 依「對象」篩。</summary>
+    protected virtual IQueryable<TEntity> FilterList(IQueryable<TEntity> query, HttpRequest req) => query;
+
     /// <summary>單筆讀取時，讓子類別補上主表以外的欄位（news 的 <c>tags</c>）。</summary>
     protected virtual Task DecorateAsync(int id, Dictionary<string, object?> row) => Task.CompletedTask;
 
@@ -62,6 +65,7 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
         var query   = db.Set<TEntity>().AsNoTracking().Where(e => !e.IsDeleted);
 
         if (keyword is not null) query = ApplyKeyword(query, keyword);
+        query = FilterList(query, req);
 
         var total = await query.CountAsync();
 
@@ -236,7 +240,7 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
         {
             await using var tx = await db.Database.BeginTransactionAsync();
 
-            db.Set<TEntity>().Add(entity);
+            EnsureRequiredStrings(db.Set<TEntity>().Add(entity), "");
             await db.SaveChangesAsync();
 
             var newId = (int)db.Entry(entity).Property("Id").CurrentValue!;
@@ -485,6 +489,28 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
         }
     }
 
+    /// <summary>某語系的內容是否全空（沒有任何非空白的值）。</summary>
+    private static bool IsBlankLanguage(JsonObject body) =>
+        body.All(kv => kv.Value is null
+            || kv.Value.GetValueKind() == JsonValueKind.Null
+            || (kv.Value.GetValueKind() == JsonValueKind.String && string.IsNullOrWhiteSpace(kv.Value.GetValue<string>())));
+
+    /// <summary>
+    /// 新增時 NOT NULL 的字串欄位沒帶值：回 400 並指出欄位，而不是讓 SQL 擋下來變成看不出原因的 500。
+    /// 有 DB 預設值的欄位不算（交給 DB 填）。
+    /// </summary>
+    private static void EnsureRequiredStrings<T>(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<T> entry, string prefix)
+        where T : class
+    {
+        foreach (var property in entry.Metadata.GetProperties())
+        {
+            if (property.ClrType != typeof(string) || property.IsNullable || property.IsShadowProperty()) continue;
+            if (property.GetDefaultValue() is not null || property.GetDefaultValueSql() is not null) continue;
+            if (entry.Property(property.Name).CurrentValue is null)
+                throw AppException.BadRequest(ErrorCodes.ValidationRequired, $"{prefix}{Camel(property.Name)} 為必填。");
+        }
+    }
+
     private static bool IsAuditColumn(string name) => name is
         nameof(IAuditable.CreatedAt) or nameof(IAuditable.CreatedBy) or
         nameof(IAuditable.UpdatedAt) or nameof(IAuditable.UpdatedBy) or nameof(IAuditable.IsDeleted);
@@ -512,11 +538,16 @@ public abstract class AdminContentHandler<TEntity, TI18n>(AppDbContext db)
             Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TI18n> entry;
             if (existing is null)
             {
+                // 只填了一個語系時，另一個語系送來的是空物件或全是空白：不建那一列。
+                // 原本照樣建，必填欄位是 NULL，SQL 擋下來變成 500（2026-12-18）
+                if (IsBlankLanguage(langBody)) continue;
+
                 var created = langBody.Deserialize<TI18n>(JsonOptions) ?? new TI18n();
                 created.Lang = lang;
 
                 entry = db.Set<TI18n>().Add(created);
                 entry.Property(fk).CurrentValue = ownerId;
+                EnsureRequiredStrings(entry, $"{lang} 語系的 ");
             }
             else
             {

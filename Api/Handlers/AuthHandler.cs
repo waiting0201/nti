@@ -122,6 +122,62 @@ public sealed class AuthHandler(
         return new OkObjectResult(ApiResponse.Ok(await IssueTokenAsync(user)));
     }
 
+    /// <summary>
+    /// 供應商登入（<c>POST /auth/supplier/login</c>，docs/04 §3.5，2026-12-18）。
+    /// <para>
+    /// 由<b>瀏覽器直接呼叫</b>（不經 Next.js 轉一手）：頻率限制以來源 IP 計，經伺服器轉發的話
+    /// 所有供應商都會算成同一個 IP，一家打錯十次就把全部人擋在外面。
+    /// 前台拿到 token 後交給自己的 <c>/api/supplier/session</c> 存成 HttpOnly cookie。
+    /// </para>
+    /// <para>
+    /// 帳號不存在、密碼錯、帳號停用、專區關閉<b>一律回同一個錯誤</b>：
+    /// 分開回等於告訴對方哪些帳號存在、哪些還有效。
+    /// </para>
+    /// </summary>
+    public async Task<IActionResult> SupplierLoginAsync(HttpRequest req)
+    {
+        var dto      = await req.ReadFromJsonAsync<LoginDto>() ?? new LoginDto();
+        var sourceIp = RequestContext.SourceIp(req);
+
+        await throttle.EnsureLoginAllowedAsync(sourceIp, AdminLoginFailureKinds.SupplierLogin);
+
+        if (!await botCheck.VerifyAsync(dto.RecaptchaToken, BotCheckActions.SupplierLogin, sourceIp))
+            throw AppException.BadRequest(ErrorCodes.BotCheckFailed, "機器人驗證未通過。");
+
+        if (string.IsNullOrWhiteSpace(dto.Username) || string.IsNullOrWhiteSpace(dto.Password))
+            throw AppException.BadRequest(ErrorCodes.ValidationRequired, "username 與 password 為必填。");
+
+        var username = dto.Username.Trim();
+        var account  = await db.SupplierAccount.FirstOrDefaultAsync(x => x.Username == username && !x.IsDeleted);
+
+        // 與後台同理：帳號不存在也陪跑一次 BCrypt，回應時間才分不出帳號存不存在
+        bool ok;
+        if (account is null)
+        {
+            hasher.Verify(dto.Password, DummyHash ??= hasher.Hash(Guid.NewGuid().ToString()));
+            ok = false;
+        }
+        else ok = hasher.Verify(dto.Password, account.PasswordHash);
+
+        if (!ok || !account!.IsActive || !await SupplierTokenGuard.IsAreaEnabledAsync(db))
+        {
+            await throttle.RecordFailureAsync(AdminLoginFailureKinds.SupplierLogin, sourceIp, username);
+            throw new AppException(ErrorCodes.AuthInvalidCredentials, "帳號或密碼錯誤。", 401);
+        }
+
+        account.LastLoginAt = Clock.UtcNow;
+        await db.SaveChangesAsync();
+
+        CacheControl.NoStore(req.HttpContext.Response);
+        return new OkObjectResult(ApiResponse.Ok(new SupplierAuthTokenDto
+        {
+            AccessToken      = jwt.GenerateSupplierToken(account.Id, account.TokenVersion, account.CompanyName, account.Username),
+            ExpiresInMinutes = jwt.SupplierExpiryMinutes,
+            CompanyName      = account.CompanyName,
+            Username         = account.Username,
+        }));
+    }
+
     private async Task<AuthTokenDto> IssueTokenAsync(AdminUser user)
     {
         var role        = await db.Role.FirstAsync(r => r.Id == user.RoleId);

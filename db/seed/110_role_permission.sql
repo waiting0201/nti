@@ -15,7 +15,7 @@
    SuperAdmin 亦逐列展開，不用萬用碼 —— RBAC 檢查邏輯保持單一（一律查
    RolePermission），且可稽核。新增後台單元時只需在本檔加一列 VALUES。
 
-   預期列數：SuperAdmin 84、Editor 68、Viewer 21 → 合計 173（由 verify.sql 斷言）。
+   預期列數：SuperAdmin 87、Editor 68、Viewer 21 → 合計 176（由 verify.sql 斷言；2026-12-18 +3 為 26 supplier-account）。
 
    單元 19 會員 ／ 20 訂單與生產進度已於 2026-09-06 移出專案範圍，編號不再使用。
    ============================================================================= */
@@ -75,7 +75,9 @@ grants (RoleCode, Code) AS (
         ('Viewer','category.view'),
         -- 23 admin ／ 24 audit：僅 SuperAdmin
         ('SuperAdmin','admin.view'),('SuperAdmin','admin.edit'),('SuperAdmin','admin.delete'),
-        ('SuperAdmin','audit.view'),('SuperAdmin','audit.resend')
+        ('SuperAdmin','audit.view'),('SuperAdmin','audit.resend'),
+        -- 26 supplier-account（2026-12-18）：管供應商帳密，與 23 同級，僅 SuperAdmin
+        ('SuperAdmin','supplier-account.view'),('SuperAdmin','supplier-account.edit'),('SuperAdmin','supplier-account.delete')
     ) v (RoleCode, Code)
 )
 INSERT dbo.RolePermission (RoleId, PermissionCode)

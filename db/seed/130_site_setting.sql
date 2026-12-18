@@ -31,7 +31,8 @@ GO
         ('home.gallery_alt',        'Home',    'text',      1, 20),
         ('mail.quote_notify_to',    'Mail',    'email',     0, 10),   -- 逗號分隔多組，儲存時驗格式
         ('mail.contact_notify_to',  'Mail',    'email',     0, 20),
-        ('mail.bcc',                'Mail',    'email',     0, 30)
+        ('mail.bcc',                'Mail',    'email',     0, 30),
+        ('supplier.enabled',        'Supplier','bool',      0, 10)    -- 2026-12-18 供應商專區開關；值 'true' 才算開（NULL＝關）
     ) v (SettingKey, GroupName, ValueType, IsLocalized, SortOrder)
 )
 INSERT dbo.SiteSetting (SettingKey, GroupName, ValueType, IsLocalized, SortOrder)

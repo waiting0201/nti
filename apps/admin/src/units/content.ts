@@ -18,7 +18,7 @@ export const HINT = {
   ogImage: '建議 **1200×630px**（1.91:1）｜JPG／PNG｜≤300KB｜未上傳則沿用封面圖',
   trendCover: '建議 **1200×630px**（1.91:1）｜JPG／WebP｜≤300KB｜未上傳則沿用社群分享圖',
   noticeAttachment: 'PDF｜≤20MB',
-  supplierDownload: 'PDF／XLSX／DOCX／ZIP｜≤20MB｜檔案類型與大小由系統自動帶入前台',
+  supplierDownload: 'PDF／XLSX／DOCX／ZIP｜≤20MB｜檔案類型與大小由系統自動帶入前台｜檔案為私有，沒有公開網址，只有「對象」選定的供應商登入後才下載得到',
 } as const
 
 /** 每個圖片欄位必附的中英 Alt（docs §3 共通規則） */

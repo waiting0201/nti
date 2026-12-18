@@ -131,5 +131,4 @@ public sealed class AdminSupplierNoticeHandler(AppDbContext db) : AdminContentHa
 /// <summary>13 supplier-spec。</summary>
 public sealed class AdminSupplierSpecHandler(AppDbContext db) : AdminContentHandler<SupplierSpec, SupplierSpecI18n>(db);
 
-/// <summary>14 supplier-download。</summary>
-public sealed class AdminSupplierDownloadHandler(AppDbContext db) : AdminContentHandler<SupplierDownload, SupplierDownloadI18n>(db);
+// 14 supplier-download 有自己的附屬端點（對象下拉、後台取檔、下載紀錄），見 AdminSupplierHandlers.cs

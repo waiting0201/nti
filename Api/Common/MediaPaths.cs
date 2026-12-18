@@ -46,6 +46,13 @@ public static class MediaPaths
         clrType == typeof(Redirect) || clrType == typeof(QuoteAttachment);
 
     /// <summary>
+    /// 這個型別的 <c>*Path</c> 欄位存在哪個容器。只有供應商下載檔（2026-12-18 起）在私有容器
+    /// <c>supplier-files</c>，其餘都是 <c>media</c>。
+    /// </summary>
+    public static string ContainerFor(Type clrType) =>
+        clrType == typeof(SupplierDownload) ? UploadRules.Containers.SupplierFiles : UploadRules.Containers.Media;
+
+    /// <summary>
     /// 抓出一段富文本裡所有插圖的相對路徑（已正規化）。
     /// <para>回 <see cref="IReadOnlySet{T}"/> 而不是清單：呼叫端要的是 <c>Contains</c>，
     /// 而且要沿用這裡的忽略大小寫比較子。</para>

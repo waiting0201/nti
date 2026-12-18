@@ -41,18 +41,24 @@ public sealed class MediaCleaner(
 
         try
         {
-            var referenced = await scanner.CollectReferencedPathsAsync(cancellationToken);
-
-            foreach (var path in candidates)
+            // 依容器分開判斷：media 的引用來源是全站欄位，supplier-files 只有單元 14
+            foreach (var group in candidates.GroupBy(c => c.Container))
             {
-                if (referenced.Contains(path))
-                {
-                    logger.LogInformation("{Path} 仍被其他內容引用，保留。", path);
-                    continue;
-                }
+                var referenced = group.Key == UploadRules.Containers.SupplierFiles
+                    ? await scanner.CollectSupplierFilePathsAsync(cancellationToken)
+                    : await scanner.CollectReferencedPathsAsync(cancellationToken);
 
-                await blobs.DeleteAsync(UploadRules.Containers.Media, path);
-                logger.LogInformation("已刪除不再被引用的檔案 {Path}。", path);
+                foreach (var (container, path) in group)
+                {
+                    if (referenced.Contains(path))
+                    {
+                        logger.LogInformation("{Container}/{Path} 仍被其他內容引用，保留。", container, path);
+                        continue;
+                    }
+
+                    await blobs.DeleteAsync(container, path);
+                    logger.LogInformation("已刪除不再被引用的檔案 {Container}/{Path}。", container, path);
+                }
             }
         }
         catch (Exception ex)

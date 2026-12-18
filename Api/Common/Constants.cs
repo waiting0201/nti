@@ -67,6 +67,11 @@ public static class PermissionCodes
     public const string SupplierDownloadPublish    = "supplier-download.publish";
     public const string SupplierDownloadDelete     = "supplier-download.delete";
 
+    // ── 26 供應商帳號（2026-12-18）：沒有上下架，三個動作 ────────────────
+    public const string SupplierAccountView        = "supplier-account.view";
+    public const string SupplierAccountEdit        = "supplier-account.edit";
+    public const string SupplierAccountDelete      = "supplier-account.delete";
+
     // ── 15 固定頁：29 筆是寫死對應前台路由的，刪掉那一頁就沒有 SEO 設定可讀，
     //    故 page.delete 只給 SuperAdmin（2026-09-09）──
     public const string PageView                   = "page.view";
@@ -140,7 +145,7 @@ public static class PermissionCodes
         SettingView, SettingEdit, TagView, TagEdit,
         TagDelete, CategoryView, CategoryEdit, CategoryDelete,
         AdminView, AdminEdit, AdminDelete, AuditView,
-        AuditResend,
+        AuditResend, SupplierAccountView, SupplierAccountEdit, SupplierAccountDelete,
 
     };
 }
@@ -422,4 +427,14 @@ public static class Langs
 public static class TokenAudiences
 {
     public const string Admin = "nti-admin";
+
+    /// <summary>供應商專區（2026-12-18）。與後台互不通用：供應商 token 打 /admin/* 一律 401。</summary>
+    public const string Supplier = "nti-supplier";
+}
+
+/// <summary>前台會讀、後端也要判斷的設定 key。</summary>
+public static class SiteSettingKeys
+{
+    /// <summary>供應商專區開關（docs/09 §21）。值為 <c>"true"</c> 才算開啟。</summary>
+    public const string SupplierEnabled = "supplier.enabled";
 }

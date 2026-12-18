@@ -10,6 +10,9 @@
  * reCAPTCHA 也能執行，不必列主機白名單。
  * 頁面在正式環境本來就逐請求渲染（lib/api.ts 一律 no-store），改用 nonce 沒有增加成本。
  *
+ * 供應商專區的登入頁（behaviors/SupplierLogin）與 get-a-quote 同一條路：reCAPTCHA 由帶 nonce 的 bundle
+ * 動態載入（strict-dynamic），登入請求直接打 API（connect-src 的 API_ORIGIN），不需另開來源。
+ *
  * 後台：Vite 打包的靜態 SPA，沒有 inline script，也拿不到 nonce——用不需要 nonce 的主機白名單。
  *
  * ⚠ 新增外部服務（嵌入、追蹤碼、字型…）時要在這裡補來源，否則會被瀏覽器擋掉，

@@ -11,8 +11,9 @@ import { FieldInput, type GalleryItem } from '@/components/fields'
 import { blockingReasons, isComplete, missingIn, missingNeutral } from '@/lib/completeness'
 import { RecordView } from './RecordView'
 import { hasPageTexts, PageTextFields, type PageTextsHandle } from './PageTexts'
-import { countPending, resolvePendingUploads } from '@/lib/pending-uploads'
+import { countPending, pendingFile, resolvePendingUploads } from '@/lib/pending-uploads'
 import { Cell } from './ListPage'
+import { SupplierDownloadLogs } from './supplier'
 
 export function EditPage() {
   const { code = '', id = '' } = useParams()
@@ -169,6 +170,16 @@ export function EditPage() {
     // 寫入這段也要接住錯誤：後端擋下來（必填、重複的 slug、權限）時如果讓它自己
     // 往外炸，整個 app 沒有 ErrorBoundary 也沒有 unhandledrejection，畫面會是
     // **按了完全沒反應**——看起來跟「驗證沒作用」一模一樣。
+    // 14 供應商下載檔：上傳端點只回路徑，前台顯示的「PDF｜2.4 MB」要由這裡帶上副檔名與大小
+    // （後端沒有這兩欄就寫不進去）。必須在上傳換掉暫存值之前取，之後就找不到 File 了
+    if (unit.code === 'supplier-download') {
+      const picked = pendingFile(next.file)
+      if (picked) {
+        next.fileExt = picked.name.slice(picked.name.lastIndexOf('.') + 1).toUpperCase()
+        next.fileSizeBytes = picked.size
+      }
+    }
+
     let phase: 'upload' | 'write' = 'upload'
     setSaving(true)
     try {
@@ -189,6 +200,9 @@ export function EditPage() {
       await pageTexts.current?.save()
       toast(publish === true ? '已上架' : publish === false ? '已下架' : '已儲存')
     } catch (err) {
+      // 檔案已經上傳成功、只是寫入被擋下：畫面要改指向上傳後的路徑，
+      // 否則暫存檔已被丟掉，重按儲存會把本機的 blob 網址原封不動送進 DB
+      if (phase === 'write') setRow(next)
       toast(phase === 'upload' ? uploadFailed(err) : writeFailed(err))
     } finally {
       setSaving(false)
@@ -316,6 +330,9 @@ export function EditPage() {
                       value={row[f.key]}
                       error={fieldErrors[f.key]}
                       onChange={(v) => setNeutral(f.key, v)}
+                      // 私有檔案（14 供應商下載檔）沒有公開網址：已存檔的走帶 JWT 的端點下載。
+                      // 新增中的紀錄還沒有 id，只顯示檔名
+                      onDownload={f.privateFile && !isNew ? () => api.downloadSupplierFile(row.id) : undefined}
                     />
                   ))}
                 </fieldset>
@@ -326,6 +343,8 @@ export function EditPage() {
           </div>
         </div>
       )}
+
+      {unit.code === 'supplier-download' && !isNew && row.id && <SupplierDownloadLogs fileId={row.id} />}
 
       {unit.child && !isNew && (
         <ChildList

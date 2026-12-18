@@ -1,9 +1,9 @@
 /**
  * 權限矩陣 — 逐格對照 docs/09-cms-admin.md §6 與其展開檔
- * `db/seed/110_role_permission.sql`（173 列：SuperAdmin 84／Editor 68／Viewer 21）。
+ * `db/seed/110_role_permission.sql`（176 列：SuperAdmin 87／Editor 68／Viewer 21）。
  *
  * 下面的 GRANTS 與那份 SQL 是一對一的，`permissionRowCount()` 算出來的數字
- * 應該等於 173 —— 對不上就代表前後端對權限的認知已經岔開，要先修正再往下做。
+ * 應該等於 176 —— 對不上就代表前後端對權限的認知已經岔開，要先修正再往下做。
  *
  * 權限碼格式 `{單元代號}.{view|edit|publish|delete|export}`，另有三個特例碼
  * `quote.download`／`redirect.export`／`audit.resend`。SuperAdmin 逐列展開、
@@ -60,6 +60,8 @@ const GRANTS: Record<RoleCode, string[]> = {
     // 23 admin ／ 24 audit
     'admin.view', 'admin.edit', 'admin.delete',
     'audit.view', 'audit.resend',
+    // 26 supplier-account（2026-12-18）：管帳密，與 23 同級，暫定只給超管（docs/09 §6）
+    'supplier-account.view', 'supplier-account.edit', 'supplier-account.delete',
   ],
   Editor: [
     'page.view', 'page.edit',
@@ -102,7 +104,7 @@ export function can(role: RoleCode, code: string): boolean {
   return ROLE_PERMISSIONS[role].has(code)
 }
 
-/** 展開後的列數，應與 db/seed/110_role_permission.sql 的 173 列一致 */
+/** 展開後的列數，應與 db/seed/110_role_permission.sql 的 176 列一致 */
 export function permissionRowCount() {
   const SuperAdmin = ROLE_PERMISSIONS.SuperAdmin.size
   const Editor = ROLE_PERMISSIONS.Editor.size

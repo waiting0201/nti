@@ -945,19 +945,23 @@ export function SupplierSpecs({ items }: { items: SupplierSpec[] }) {
   )
 }
 
-export function SupplierDownloads({ items }: { items: SupplierDownload[] }) {
+/**
+ * 下載清單。連結是站內的 `/supplier-download/{id}`（帶 cookie 的代理、後端記下載次數），
+ * 用原生 <a> 而不是 next/link：那是檔案串流，不能被 router 預取或當成頁面導覽。
+ * `?lang` 只是登入逾時時，導回哪個語系的專區頁。
+ */
+export function SupplierDownloads({ items, locale }: { items: SupplierDownload[]; locale: Locale }) {
   const size = (bytes: number) =>
-    bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`
+    bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
   return (
     <div className="dl-list">
       {items.map((d) => (
-        // data-hit：DownloadHit（behaviors）點擊時回報一次下載，後台 14 的「下載次數」才會動
-        <A key={d.id} href={cmsMedia(d.filePath)} className="dl-item" data-hit={d.id}>
+        <a key={d.id} href={`/supplier-download/${d.id}?lang=${locale}`} className="dl-item">
           <span className="dl-type">{d.fileExt.toUpperCase()}</span>
           <span className="dl-name">{d.name}</span>
           <span className="dl-size">{size(d.fileSizeBytes)}</span>
-        </A>
+        </a>
       ))}
     </div>
   )

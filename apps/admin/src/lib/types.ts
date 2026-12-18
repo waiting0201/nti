@@ -11,6 +11,9 @@ export type Locale = 'zh' | 'en'
 export const LOCALES: Locale[] = ['zh', 'en']
 export const LOCALE_LABEL: Record<Locale, string> = { zh: '中文', en: 'English' }
 
+/** 非同步選項來源的代號，對應 components/fields.tsx 的 OPTION_SOURCES */
+export type OptionSource = 'supplierAccounts'
+
 export type FieldType =
   | 'text'
   | 'textarea'
@@ -45,6 +48,24 @@ export type Field = {
   /** select 的選項；字串代表引用 category 的某個 CategoryType */
   options?: Array<{ value: string; label: string }>
   categoryType?: string
+  /**
+   * select 的選項來自非同步來源（見 components/fields.tsx 的 OPTION_SOURCES），例如 14 的「對象」
+   * 讀 26 的帳號清單。與 `categoryType` 並列的第三種來源；`options` 寫死的優先。
+   */
+  optionsSource?: OptionSource
+  /**
+   * 這個 select 允許「空值」成為一個正式選項（存 `null`），標籤就是這串文字，排在第一個。
+   * 與「尚未選擇」（`undefined`／空字串）不同——必填檢查只擋後者，所以新增時不會有預設值，
+   * 一定要使用者明確選一個（14 的「全部供應商共用」就是 null，不能是沒注意到的預設）。
+   */
+  nullLabel?: string
+  /** select 的值要以數字存（API 的外鍵是整數），而不是字串 */
+  numeric?: boolean
+  /**
+   * 檔案欄位是私有的：沒有公開網址，已存檔的檔案不顯示連結，改給「下載」鈕走帶 JWT 的端點
+   * （14 供應商下載檔）。尚未儲存的暫存檔只顯示檔名。
+   */
+  privateFile?: boolean
   /** 圖片欄位對應的 Alt 欄位 key（docs §3 共通規則：每個圖片欄位必附中英 Alt） */
   altKey?: string
   /**
@@ -68,7 +89,7 @@ export type ListColumn = {
   key: string
   label: string
   /** thumb 會渲染成縮圖、status 渲染成上下架狀態、i18n 渲染成中/英完成度 badge、menu 渲染成前台選單的中英名稱（只有 15 頁面用） */
-  render?: 'text' | 'thumb' | 'status' | 'i18n' | 'date' | 'bool' | 'category' | 'menu'
+  render?: 'text' | 'thumb' | 'status' | 'i18n' | 'date' | 'bool' | 'category' | 'menu' | 'supplier'
   width?: string
 }
 
@@ -103,6 +124,11 @@ export type Unit = {
   custom?: boolean
   /** 筆數建議提示，例如 banner 建議 3–5 張 */
   countHint?: { min?: number; max?: number; message: string }
+  /**
+   * 清單頁多一個依「對象」篩選的下拉（14 下載專區）：全部／`sharedLabel`／來源裡的每一筆。
+   * 對應 API 的 `?supplierAccountId=shared|{id}`。
+   */
+  targetFilter?: { source: OptionSource; sharedLabel: string }
   /** 子清單：在母體的編輯頁下方列出、從那裡新增與編輯（solution 的品項卡）。`unit` 是子清單單元的代號 */
   child?: { title: string; unit: string }
   /**
