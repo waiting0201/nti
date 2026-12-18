@@ -99,7 +99,7 @@ CanonicalUrl NVARCHAR(300) NULL, OgTitle NVARCHAR(90) NULL, OgDescription NVARCH
 | 共用主檔 | `Category`、`CategoryI18n`、`SiteSetting` |
 | 首頁 | `HomeBanner`、`HomeBannerI18n` |
 | 內容 | `Solution`(+I18n)、`SolutionItem`(+I18n)、`Project`(+I18n)、`News`(+I18n)、`Vlog`(+I18n)、`Faq`(+I18n)、`IndustryTrend`(+I18n)、`Certification`(+I18n)、`CertificationListItem`(+I18n)、`PerformanceMetric`(+I18n)、`SustainabilityGoal`(+I18n)、`ClientLogo`、`FacilityItem`(+I18n)、`JobPosting`(+I18n) |
-| 供應商 | `SupplierNotice`(+I18n)、`SupplierSpec`(+I18n)、`SupplierDownload`(+I18n) |
+| 供應商 | `SupplierNotice`(+I18n)、`SupplierSpec`(+I18n)、`SupplierDownload`(+I18n)；規劃中：`SupplierAccount`、`SupplierDownloadLog`（§4.10.1，尚未建） |
 | 頁面／SEO | `Page`、`PageI18n`、`PageText`（2026-09-24 新增，頁面文字覆寫）、`Redirect` |
 | 表單 | `QuoteRequest`、`QuoteAttachment`、`ContactMessage` |
 | 系統 | `AdminUser`、`Role`、`RolePermission`、`EmailLog`、`SchemaVersion` |
@@ -528,6 +528,49 @@ CREATE TABLE dbo.SupplierDownloadI18n (
   CONSTRAINT PK_SupplierDownloadI18n PRIMARY KEY (SupplierDownloadId, Lang)
 );
 ```
+
+#### 4.10.1 供應商帳號與下載紀錄（2026-12-18 定案，**尚未實作**）
+
+客戶決定供應商專區改為**每家供應商一組帳號**（後台單元 26，見 [09 §26](09-cms-admin.md)），
+且**每份下載檔可指定給一家供應商，或全部供應商共用**。公告（`SupplierNotice`）與規範（`SupplierSpec`）不分對象，登入的供應商都看得到。
+
+```sql
+CREATE TABLE dbo.SupplierAccount (
+  Id INT IDENTITY(1,1) PRIMARY KEY,
+  Username NVARCHAR(100) NOT NULL,            -- 登入帳號；不限 email 格式、建立後唯讀（同 AdminUser）
+  PasswordHash NVARCHAR(200) NOT NULL,        -- 與 AdminUser 同一套雜湊
+  CompanyName NVARCHAR(200) NOT NULL,         -- 後台清單與下載檔「對象」下拉顯示用
+  ContactName NVARCHAR(100) NULL,
+  Email NVARCHAR(254) NULL,                   -- 聯絡用，與登入無關，系統不寄信
+  Note NVARCHAR(500) NULL,                    -- 內部備註
+  IsActive BIT NOT NULL DEFAULT 1,            -- 停用＝立即無法登入、既有 token 失效（每次請求檢查）
+  LastLoginAt DATETIME2(0) NULL,
+  /* audit */
+  CONSTRAINT UQ_SupplierAccount_Username UNIQUE (Username)
+);
+
+-- SupplierDownload 加一欄：這份檔案給哪一家；NULL＝全部供應商共用
+ALTER TABLE dbo.SupplierDownload ADD
+  SupplierAccountId INT NULL REFERENCES dbo.SupplierAccount(Id);
+CREATE INDEX IX_SupplierDownload_Account ON dbo.SupplierDownload (SupplierAccountId) WHERE IsDeleted = 0;
+  -- 刪除供應商帳號時：底下還有檔案就擋（FK 預設 NO ACTION），後台提示先刪檔或改對象
+
+CREATE TABLE dbo.SupplierDownloadLog (
+  Id BIGINT IDENTITY(1,1) PRIMARY KEY,
+  SupplierDownloadId INT NOT NULL REFERENCES dbo.SupplierDownload(Id) ON DELETE CASCADE,
+  SupplierAccountId INT NOT NULL REFERENCES dbo.SupplierAccount(Id),
+  DownloadedAt DATETIME2(0) NOT NULL,         -- UTC
+  Ip VARCHAR(45) NULL
+);
+CREATE INDEX IX_SupplierDownloadLog_Account ON dbo.SupplierDownloadLog (SupplierAccountId, DownloadedAt DESC);
+CREATE INDEX IX_SupplierDownloadLog_Download ON dbo.SupplierDownloadLog (SupplierDownloadId, DownloadedAt DESC);
+```
+
+- **檔案位置**：下載檔從公開容器 `assets` 搬到**私有容器**（暫定 `supplier-files`，匿名存取關閉）。
+  `FilePath` 仍存相對路徑；前台拿不到可直接開的網址，只能經 API 換一個 5 分鐘有效的 SAS 連結（見 [04 §3.5](04-api.md)）。
+- **`DownloadCount` 保留**：每次成功換到連結時加一並寫一筆 `SupplierDownloadLog`；後台清單照舊顯示次數，明細看紀錄。
+- 既有 `SupplierDownload` 資料是 mockup 示意，遷移時直接清空（不要讓示意檔變成「全部共用」而被每家看到）。
+- 供應商看到的檔案＝`SupplierAccountId IS NULL OR SupplierAccountId = @me`。
 
 ### 4.11 頁面 SEO 與轉址
 
@@ -971,6 +1014,7 @@ WHERE n.IsDeleted = 0 GROUP BY n.Id;
 | 2026-11-11 | Tim（Claude Code） | §4.8：`Certification.PageCategoryId`——客戶要認證頁排成「區塊大標 → 文字清單 → 該區塊的 logo」，首頁三張卡與認證頁七區塊粒度不同，另開一欄（共用 `CategoryTypeGuard`）。外鍵 +1（`FK_Certification_PageCategory`，Category 型別安全複合外鍵 10 → 11）。遷移 `*_CertPageSection` 與 `db/migrations/0028_cert_page_section.sql` 一對一；初始值 `db/content/370_cert_page_section.sql` |
 | 2026-11-16 | Tim（Claude Code） | §4.7：產業趨勢分清單頁與詳細頁（`/printing-trends/{slug}`）。`IndustryTrendI18n` 加 `Summary`、`Slug` 與 SEO 欄位組（同 `NewsI18n`），`IndustryTrend` 加 `OgImagePath`；唯一索引 +1（`UX_IndustryTrendI18n_Lang_Slug`，非 PK/UQ 索引 22 → 23）。遷移 `*_TrendDetailPage` 與 `db/migrations/0029_trend_detail_page.sql` 一對一；`Slug` 不設 DEFAULT（匿名約束＋空字串撞唯一索引），既有列先給 `trend-{Id}`，正式值由 `db/content/400_trend_detail.sql` 帶入 |
 | 2026-11-16 | Tim（Claude Code） | §4.11：Projects 產業圖示下方的橫幅改成可放多張——`projects` 從 `PageMidBannerPages` 搬到 `PageGalleryPages`（中英）。schema 不變；資料遷移 `*_ProjectsMidBannerGallery` 與 `db/migrations/0030_projects_mid_banner_gallery.sql` 一對一：現有 `MidBanner1ImagePath` 搬成兩語系相簿的第一張（替代文字沿用 `PageText` 改過的值），舊欄位清成 NULL |
+| 2026-12-18 | Tim（Claude Code） | §4.10.1：供應商專區改為每家一組帳號（客戶定案）。新增 `SupplierAccount`、`SupplierDownloadLog`，`SupplierDownload` 加 `SupplierAccountId`（指定一家；NULL＝全部共用）；下載檔改放私有容器；開關存 `SiteSetting` 的 `supplier.enabled`。**規格，尚未實作** |
 
-*最後更新：2026-11-16*
+*最後更新：2026-12-18*
 

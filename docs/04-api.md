@@ -90,6 +90,7 @@
   `GET /industry-trends/{slug}/moved` → `{ toPath }`（同 news：已上架趨勢改 slug 時自動建的 301）。2026-11-16 起
 - `GET /supplier/notices`、`/supplier/specs`、`/supplier/downloads`
 - `POST /supplier/downloads/{id}/hit`（累計 `SupplierDownload.DownloadCount`；全部項目一律公開下載）
+  > ⚠️ 以上四支在供應商登入上線後**移出公開白名單**，改為 §3.5（2026-12-18 定案，尚未實作）
 - `GET /pages/{pageKey}`（**29 個**固定頁的 SEO 欄位；`HasRichBody = 1` 者另含 `bodyHtml` —— `privacy-legal` 與預留的 `green-csr`；
   另含 `texts`：頁面文字覆寫，英文原文 → 該語系的字，沒改過就是 `{}`，見 [09 §7.1](09-cms-admin.md)）
 - `GET /site-settings`（公司資訊與社群連結；信件收件者等內部設定不外露）
@@ -116,6 +117,25 @@
   **帳號不限定 email 格式**，2026-09-06；回 access token、角色、權限碼、`mustChangePassword`）
 - `POST /auth/admin/change-password`（需有效的後台 token，但不需權限碼——首登強制改密碼時使用者還沒有任何權限）
 
+### 3.5 供應商專區（登入制，2026-12-18 定案，**尚未實作**）
+
+新增 JWT audience **`nti-supplier`**（與 `nti-admin` 互不通用）。前台把 token 放在 Next.js 端設的
+`HttpOnly; Secure; SameSite=Lax` cookie，由 SSR 帶 `Authorization` 呼叫 API，瀏覽器的 JS 碰不到 token。
+
+| 端點 | 說明 |
+|---|---|
+| `POST /auth/supplier/login` | `username`＋`password`，reCAPTCHA v3＋rate limit；不鎖帳號（同後台）。`supplier.enabled` 關閉或帳號停用時一律回同一個錯誤，不透露帳號是否存在 |
+| `GET /supplier/notices`、`GET /supplier/specs` | 需 `nti-supplier` token；所有供應商看到的一樣 |
+| `GET /supplier/downloads` | 需 token；回**對象＝本帳號或全部共用**的已上架檔案，每筆帶 `shared`（布林），前台可分「共用文件／專屬文件」兩區 |
+| `GET /supplier/downloads/{id}/url` | 需 token；對象是別家（非本帳號、也非共用）回 **404**（不用 403，免得透露別家有哪些檔案）。成功時寫 `SupplierDownloadLog`、`DownloadCount`＋1，回 5 分鐘有效的私有容器 SAS 網址（`Content-Disposition: attachment`）。取代原本的 `/hit` |
+
+每個 `nti-supplier` 請求都檢查 **`supplier.enabled` 為開且帳號仍啟用**，任一不成立回 401——停用與關閉都立即生效，不必等 token 過期。
+
+前台「專區開了沒」不需要新端點：`GET /site-settings` 多回 `supplierAreaEnabled`（布林），middleware 與頁尾都看它。
+
+後台：`/admin/supplier-account`（CRUD，`supplier-account.*`）、`PUT /admin/supplier-account/{id}/password`（`supplier-account.edit`）、
+`GET /admin/supplier-account/{id}/downloads` 與 `GET /admin/supplier-download/{id}/logs`（下載紀錄，`supplier-account.view`）。
+
 > **前台沒有會員系統**（2026-09-06 移出範圍，見 §5 變更紀錄），故無 `/auth/register`、`/me/*` 等端點；
 > 前台路由全部匿名，白名單以外的非 `/admin/*` 路徑一律回 404。
 
@@ -131,6 +151,7 @@
   | `/admin/quote`、`/admin/contact` | 17、18（檢視／改狀態／匯出） | `quote.*`、`contact.*` |
   | `/admin/setting`、`/admin/category` | 21、22 | `setting.*`、`category.*` |
   | `/admin/admin`、`/admin/audit/emails` | 23 管理員與角色、24 信件紀錄 | `admin.*`、`audit.*` |
+| `/admin/supplier-account`（規劃，§3.5） | 26 供應商帳號 | `supplier-account.*` |
 
 - **上傳**：`POST /admin/{unit}/upload` 收圖片（JPG／PNG／WebP／SVG，≤10MB）、
   `POST /admin/{unit}/upload-file` 收文件（PDF／DOCX／XLSX／ZIP，≤20MB）。
@@ -228,3 +249,4 @@
 | 2026-11-13 | Tim（Claude Code） | 新增 `GET /pages`（固定頁的索引開關清單，sitemap 用）。`POST /supplier/downloads/{id}/hit` 前台開始實際呼叫（之前只有端點、沒有呼叫端） |
 | 2026-11-17 | Tim（Claude Code） | `POST /quotes`／`POST /contacts`：reCAPTCHA token 可（前端一律）放 `X-Recaptcha-Token` 標頭，讓後端在讀本文前驗證；本文的 `recaptchaToken` 欄位保留相容。新增錯誤碼 `UPLOAD_CONTENT`（ZIP 內含執行檔等）；`UPLOAD_SIZE` 增加「附件合計 > 95MB」與 413「請求本文過大」。細節見 10 §9.5–9.6。`Api/openapi.yaml` 已同步 |
 | 2026-12-11 | Tim（Claude Code） | §3.2：`POST /quotes` 的 `phone` 改必填（客戶會議），缺少時回 `VALIDATION_REQUIRED`；`/contacts` 維持選填 |
+| 2026-12-18 | Tim（Claude Code） | 新增 §3.5 供應商專區登入制（規格，尚未實作）：`nti-supplier` audience、`POST /auth/supplier/login`、下載只回本帳號與共用的檔案、`/supplier/downloads/{id}/url` 換 5 分鐘 SAS 並記錄下載（取代 `/hit`）；`/site-settings` 加 `supplierAreaEnabled`（後台開關）；後台 `/admin/supplier-account` |
