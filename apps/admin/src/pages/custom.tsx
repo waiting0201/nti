@@ -127,10 +127,6 @@ export function SettingPage() {
         </div>
       ))}
 
-      <Notice kind="info">
-        聯絡我們頁的地址與電話已是客戶提供的台南廠址（2026-09-06）；傳真與地圖仍待客戶提供。
-      </Notice>
-
       <div className="card">
         <div className="card-b btn-row">
           {dirty && (
